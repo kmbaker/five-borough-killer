@@ -4,6 +4,8 @@ A deduction game for NYC game night. A killer is loose across the five boroughs,
 
 Each victim leaves evidence. That evidence builds a killer profile, and any suspect who doesn't fit gets ruled out automatically. Watch the parks, subway stations, landmarks and waterfronts, keep an eye on the night log, and make your arrest before city panic hits 100%.
 
+Built in one evening at [AI Dev Game Night](https://ai-dev.deeplearning.ai/agenda/game-night), the Day 1 evening session of DeepLearning.AI's AI Dev conference (November 30, 2026). Teams picked a map, built a playable browser game with AI coding tools, and pitched it with a trailer on the LED screen. This one uses the NYC map.
+
 ## Play
 
 It's a single HTML file with no build step or dependencies.
