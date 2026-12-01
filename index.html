@@ -1,0 +1,1499 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Five Borough Killer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Special+Elite&family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: two zones. The map is where you play (postcard, instructions, results and actions all sit on it); the case file is where you think (profile, suspects, arrest). Phones: map full screen, case file slides up. Single committed night-time look. */
+:root{
+  --night:#0c121d; --panel:#131b29; --panel2:#18223330; --line:#263247; --ink:#ebe6da; --muted:#8e98aa;
+  --tape:#f2c230; --wave:#4aa3df; --tapeInk:#1a1505; --blood:#e2483d; --safe:#47c08a;
+  --paper:#efe5cc; --paperInk:#2b2417; --paperLine:#d6c9a6;
+  --land:#1a2436; --landHi:#24344f; --landStroke:#34466a; --water:#090e17;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --type:"Special Elite","Courier New",Courier,monospace;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--night);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+.trait{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.trait:first-child{border-top:0;padding-top:4px}
+.tr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-head .tl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;width:72px;flex:none}
+.tr-head .tv{font-weight:700;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tr-head .tv.unk{color:var(--muted);font-weight:400;font-style:italic}
+.tr-head .tv .no{color:var(--muted);font-weight:500}
+.tr-head .tv .no s{text-decoration-color:var(--blood)}
+.tr-ev{list-style:none;margin:0;padding:0 0 0 82px;display:grid;gap:3px;font-size:13px;line-height:1.4;color:var(--muted)}
+.tr-ev li b{color:var(--ink);font-weight:600}
+.tr-ev .new{display:inline-block;background:var(--tape);color:var(--tapeInk);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:0 5px;margin-right:4px;vertical-align:1px}
+@media (max-width:420px){.tr-ev{padding-left:0}}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:12px 0}
+.brand{font-family:var(--display);font-weight:800;font-size:clamp(26px,3vw,34px);letter-spacing:.02em;line-height:.9;text-transform:uppercase}
+.brand small{display:block;font-family:var(--type);font-size:12px;letter-spacing:.05em;text-transform:none;color:var(--muted);font-weight:400;margin-top:4px}
+.tracker{display:flex;align-items:center;flex:1 1 320px;min-width:0;position:relative;padding:6px 0}
+.tracker::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:4px;background:var(--line);border-radius:2px;transform:translateY(-14px)}
+.stop{flex:1;display:grid;justify-items:center;gap:4px;position:relative;z-index:1;min-width:0}
+.stop b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px;background:var(--panel);border:2px solid var(--line);color:var(--muted)}
+.stop span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.stop.now b{background:var(--tape);border-color:var(--tape);color:var(--tapeInk)}
+.stop.now span{color:var(--tape)}
+.stop.saved b{background:var(--safe);border-color:var(--safe);color:#08180f}
+.stop.killed b{background:var(--blood);border-color:var(--blood);color:#fff}
+.clock{text-align:right;margin-left:auto}
+.clock .t{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.clock .r{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.arrest{display:flex;align-items:center;gap:10px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 14px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn.tape{background:var(--tape);color:var(--tapeInk);border-color:var(--tape)}
+.btn.blood{background:var(--blood);border-color:var(--blood);color:#fff}
+.btn.ghost{background:transparent}
+.badges{display:flex;gap:4px}
+.badges i{width:12px;height:12px;border-radius:50%;background:var(--tape);display:block}
+.badges i.lost{background:transparent;border:1.5px solid var(--muted)}
+.panic{display:grid;gap:4px;min-width:130px}
+.panic span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.panic span b{color:var(--ink);font-variant-numeric:tabular-nums}
+.panic .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.panic .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tape),var(--blood));transition:width .6s}
+.panic.hi span b{color:var(--blood)}
+.sound{background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;color:var(--muted)}
+.clock .t.late{color:var(--blood);animation:throb 1s ease-in-out infinite}
+@keyframes throb{50%{opacity:.55}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,-1px)}}
+.paper{background:var(--paper);color:var(--paperInk);border-radius:3px;padding:14px 16px 16px;display:grid;gap:8px;box-shadow:0 10px 30px #000a}
+.paper .mast{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:3px double var(--paperInk);padding-bottom:6px;font-family:var(--type);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.paper .mast b{font-family:var(--display);font-size:24px;letter-spacing:.04em;font-weight:800}
+.paper .head{font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,58px);line-height:.88;text-transform:uppercase;text-wrap:balance;margin:2px 0}
+.paper .head.red{color:#b3241b}
+.paper .sub{font-family:var(--type);font-size:15px;line-height:1.55}
+.delta{font-size:13px;font-weight:600;color:var(--muted)}
+.delta b.up{color:var(--blood)}
+.delta b.down{color:var(--safe)}
+.chase{display:grid;gap:8px}
+.chase button{text-align:left;border:1px solid var(--line);background:var(--night);border-radius:8px;padding:12px 14px;font-weight:600}
+.chase button:hover{border-color:var(--tape)}
+.hint{font-family:var(--type);font-size:16px;border-left:3px solid var(--tape);padding-left:10px}
+
+/* main */
+.mapbox{position:relative;background:var(--water);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:100%}
+#map{width:100%;height:100%;display:block}
+.boro{fill:var(--land);stroke:var(--landStroke);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .4s}
+.boro.on{fill:var(--landHi)}
+.maplabel{position:absolute;left:12px;top:10px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.9;pointer-events:none}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pin{cursor:pointer}
+.pin text{font-family:var(--body);font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--water);stroke-linejoin:round}
+.pin:focus{outline:none}
+.pin:focus-visible .dot{stroke:var(--tape)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h2{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:.02em;margin:2px 0 8px;text-transform:uppercase;text-wrap:balance}
+.postcard{background:var(--paper);color:var(--paperInk);border-radius:4px;padding:16px 18px;font-family:var(--type);position:relative;transform:rotate(-.6deg);box-shadow:0 8px 24px #0008;background-image:repeating-linear-gradient(transparent 0 27px,var(--paperLine) 27px 28px)}
+.postcard .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 12px;margin-bottom:8px}
+.postcard .stamp{border:2px dashed var(--blood);color:var(--blood);padding:4px 8px;font-size:11px;transform:rotate(4deg);text-transform:uppercase;letter-spacing:.08em}
+.postcard h3{margin:0;font-family:var(--type);font-weight:400;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.postcard ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;line-height:1.6}
+.postcard li{padding-left:18px;position:relative}
+.postcard li::before{content:"✎";position:absolute;left:0;opacity:.6}
+.riddle{margin-top:12px;padding-top:10px;border-top:1px dashed #0004;font-size:15px}
+.riddle.locked{opacity:.6;font-size:13px}
+
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;grid-column:1/-1}
+.chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted);white-space:nowrap}
+.bullet{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 3px;border-radius:9px;font-size:11px;font-weight:700;color:#fff;font-family:var(--body);line-height:1}
+.bullet.dark{color:#111}
+.bullet.sir{border-radius:4px}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.here-note{font-size:13px;color:var(--muted)}
+.log{display:grid;gap:6px;font-size:13px;max-height:220px;overflow:auto}
+.log div{border-left:2px solid var(--line);padding-left:8px;color:var(--muted)}
+.log div b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.log div.hot{border-color:var(--blood)}
+.log div.good{border-color:var(--safe)}
+.log div.clue{border-color:var(--tape)}
+
+/* lower board */
+.suspects{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sus{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:grid;gap:6px;background:var(--night);position:relative;min-width:0}
+.sus .ava{width:34px;height:34px;font-size:15px;border-width:2px}
+.sus .who small{font-size:11.5px}
+/* ruled-out suspects shrink to one line plus the trait that rules them out */
+.sus.ruled{padding-block:6px}
+.sus.ruled .who small,.sus.ruled .attrs .chip:not(.bad){display:none}
+.sus.ruled .ava{width:26px;height:26px;font-size:12px}
+.suspects .sus.ruled::after{top:7px;font-size:10px;padding:1px 5px}
+.sus.ruled{opacity:.5}
+.sus.ruled::after{content:"Ruled out";position:absolute;right:10px;top:12px;transform:rotate(8deg);border:2px solid var(--blood);color:var(--blood);font-family:var(--type);font-size:12px;padding:2px 6px;letter-spacing:.06em;text-transform:uppercase}
+.sus.ruled .who b{text-decoration:line-through}
+.attrs .chip.bad{border-color:var(--blood);color:var(--blood);text-decoration:line-through}
+.attrs .chip.good{border-color:var(--safe)}
+.howto{font-size:13px;color:var(--muted);margin:-2px 0 10px;max-width:60ch}
+.left{font-family:var(--display);font-weight:800;font-size:20px;color:var(--tape)}
+.rules{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px;font-family:var(--body);font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.rules .mini{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:9px;font-weight:700;letter-spacing:0}
+.sus.cleared{opacity:.42}
+.sus.cleared .who b{text-decoration:line-through}
+.sus.prime{border-color:var(--blood);box-shadow:inset 0 0 0 1px var(--blood)}
+.who{display:flex;gap:10px;align-items:center;min-width:0}
+.ava{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;border:3px solid}
+.who b{display:block;font-size:15px;line-height:1.2}
+.who small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.attrs{display:flex;flex-wrap:wrap;gap:5px}
+.attrs .chip{color:var(--ink)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.sus .row{display:flex;gap:6px;flex-wrap:wrap}
+.sus .row .btn{padding:4px 9px;font-size:12px;font-weight:500}
+.alibi{font-size:12px;color:var(--muted);font-family:var(--type)}
+.alibi.ok{color:var(--safe)}
+.evidence{display:grid;gap:0;margin-top:6px}
+.evidence .ev{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px;font-size:14px;line-height:1.45}
+.evidence .ev:first-child{border-top:0;padding-top:2px}
+.evidence .src{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.evidence .out{font-size:13px;color:var(--muted)}
+.evidence .out b{color:var(--blood);font-weight:600}
+.profile{display:block;margin-top:8px}
+.profile dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.profile dd{margin:0;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.profile dd.unk{color:var(--muted);font-weight:400;font-style:italic}
+.profile dd .no{color:var(--muted);font-weight:500}
+.profile dd .no s{text-decoration-color:var(--blood)}
+.empty{color:var(--muted);font-size:13px}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:#05080dd9;display:grid;place-items:center;z-index:50;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:620px;width:100%;padding:24px;display:grid;gap:14px;max-height:100%;overflow:auto}
+.dialog h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,7vw,56px);line-height:.9;margin:0;text-transform:uppercase;text-wrap:balance}
+.dialog h1 .r{color:var(--blood)}
+.dialog p{margin:0;max-width:62ch}
+.dialog ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.tape-strip{background:repeating-linear-gradient(-45deg,var(--tape) 0 18px,#14110a 18px 36px);height:12px;border-radius:2px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pick button{text-align:left;border:1px solid var(--line);background:var(--night);border-radius:8px;padding:10px;display:flex;gap:8px;align-items:center}
+.pick button.sel{border-color:var(--blood);box-shadow:inset 0 0 0 1px var(--blood)}
+.pick .ava{width:32px;height:32px;font-size:14px;border-width:2px}
+.result{font-family:var(--type);font-size:16px;line-height:1.6;background:var(--paper);color:var(--paperInk);padding:14px 16px;border-radius:4px}
+.result.bad{border-left:6px solid var(--blood)}
+.result.good{border-left:6px solid var(--safe)}
+.newclues{display:grid;gap:6px}
+.newclues div{font-family:var(--type);font-size:14px;border-left:3px solid var(--tape);padding-left:10px}
+.route{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.route li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px}
+.route .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px}
+.route .n.saved{background:var(--safe);color:#08180f}
+.route .n.killed{background:var(--blood);color:#fff}
+.route .n.none{background:var(--line);color:var(--muted)}
+.rank{font-family:var(--display);font-weight:800;font-size:30px;text-transform:uppercase;line-height:1}
+
+
+
+.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pace button{text-align:left;border:1px solid var(--line);background:var(--night);border-radius:8px;padding:10px 12px;display:grid;gap:3px}
+.pace button b{font-size:15px}
+.pace button span{font-size:12px;color:var(--muted);line-height:1.35}
+.pace button[aria-checked="true"]{border-color:var(--tape);box-shadow:inset 0 0 0 1px var(--tape)}
+@media (max-width:560px){.pace{grid-template-columns:1fr}}
+
+/* action card on the map, next to the pin */
+.mappop{position:absolute;z-index:5;width:300px;max-width:calc(100% - 16px);background:var(--panel);border:1px solid #f2c23099;border-radius:10px;padding:8px 10px 10px;box-shadow:0 12px 30px #000d;display:grid;gap:5px}
+.mappop .pn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding-right:22px;line-height:1.2}
+.mappop .pn b{font-size:15px}
+.mappop .pn span{font-size:12px;color:var(--muted)}
+.mappop .px{position:absolute;right:6px;top:4px;background:transparent;border:0;color:var(--muted);font-size:20px;line-height:1;padding:4px 6px}
+.mappop .pc{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.mappop .pc span:not(.bullet){font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.mappop .ps{margin:0;font-size:13.5px;color:var(--muted)}
+.mappop .ps.clean{color:var(--muted);font-weight:600}
+.mappop .ps.hot{color:var(--blood);font-weight:700}
+.mappop .pb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:2px}
+.mappop .pb .btn{width:100%;padding:8px 8px;font-size:13.5px;line-height:1.2}
+#map{cursor:pointer}
+.mappop.pop{animation:popIn .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* 3:00 AM cinematics */
+.blackout{position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center;opacity:1;transition:opacity .45s}
+.blackout.out{opacity:0}
+.blackout .bt{font-family:var(--display);font-weight:900;font-size:clamp(64px,14vw,170px);letter-spacing:.02em;animation:btIn .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes btIn{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+.cineblock{position:fixed;inset:0;z-index:55;background:transparent;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) 0}
+.cineblock .btn{background:#000a;border-color:#ffffff40;font-size:13px;padding:6px 12px}
+.cinecap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:4;max-width:min(92%,560px);text-align:center;background:#05080dE6;border:1px solid var(--line);border-radius:10px;padding:12px 18px;font-size:clamp(15px,2vw,19px);line-height:1.4;box-shadow:0 10px 30px #000c}
+.cinecap.tense{border-color:#f2c23080}
+.cinecap.alert{border-color:var(--tape);color:var(--tape);font-family:var(--display);font-size:clamp(24px,4vw,36px);text-transform:uppercase;letter-spacing:.03em}
+.cinecap.dead{border-color:var(--blood);border-left:5px solid var(--blood)}
+.cinecap.dead b{color:var(--blood)}
+.cinecap.pop{animation:capPop .35s ease-out}
+@keyframes capPop{from{transform:translate(-50%,8px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#cine .veil{transition:opacity .6s}
+#flHole{transition:cx .22s ease-out, cy .22s ease-out, r .5s ease-out}
+#cine .drawline{transition:stroke-dashoffset 1.1s ease-in-out}
+#cine .chalk circle,#cine .chalk path{stroke-dasharray:1;stroke-dashoffset:1;animation:chalk 1.2s ease-out forwards}
+#cine .chalk path{animation-delay:.25s}
+@keyframes chalk{to{stroke-dashoffset:0}}
+
+/* the arrest celebration */
+.win{position:fixed;inset:0;z-index:68;display:grid;place-items:center;background:#05080dee;overflow:hidden}
+.win .sirens{position:absolute;inset:0;pointer-events:none;animation:sirens .5s steps(1) infinite}
+@keyframes sirens{0%{box-shadow:inset 160px 0 160px -60px #e2483dcc, inset -160px 0 160px -60px #1d5fe066}50%{box-shadow:inset 160px 0 160px -60px #1d5fe0cc, inset -160px 0 160px -60px #e2483d66}}
+.win.party .sirens{animation-duration:.9s;opacity:.6}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.win-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.win-flash.go{animation:camFlash .5s ease-out}
+@keyframes camFlash{0%{opacity:.95}100%{opacity:0}}
+.win-inner{position:relative;z-index:2;display:grid;justify-items:center;gap:14px;text-align:center;padding:16px}
+.mug{position:relative;width:min(300px,78vw);aspect-ratio:4/5;background:#cfd4da;border-radius:4px;overflow:hidden;opacity:0;transform:scale(1.4) rotate(-4deg);
+  background-image:repeating-linear-gradient(180deg,transparent 0 23px,#9aa3ad 23px 24px);box-shadow:0 20px 60px #000c}
+.win.shot .mug{animation:mugIn .45s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes mugIn{to{opacity:1;transform:rotate(-2deg)}}
+.mug.hit{animation:mugHit .35s!important;opacity:1;transform:rotate(-2deg)}
+@keyframes mugHit{0%,100%{transform:rotate(-2deg)}30%{transform:rotate(-2deg) translate(-6px,4px)}60%{transform:rotate(-2deg) translate(5px,-3px)}}
+.mug-chart{position:absolute;left:6px;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--type);font-size:11px;color:#5d6670}
+.mug-face{position:absolute;left:50%;top:16%;transform:translateX(-50%)}
+.mug-face .ava{width:min(130px,34vw);height:min(130px,34vw);font-size:min(52px,14vw);border-width:5px;box-shadow:0 6px 0 #0002}
+.mug-plate{position:absolute;left:12%;right:12%;bottom:9%;background:#14181f;color:#f4f1ea;border-radius:3px;padding:8px 10px;display:grid;gap:2px;font-family:var(--type);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.mug-plate b{font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;color:var(--tape)}
+.mug-stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0;border:5px solid var(--blood);color:var(--blood);font-family:var(--display);font-weight:900;font-size:min(46px,12vw);letter-spacing:.06em;text-transform:uppercase;padding:2px 14px;background:#cfd4da99}
+.win.stamped .mug-stamp{animation:bigStamp .3s cubic-bezier(.2,1.2,.4,1) forwards}
+@keyframes bigStamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-14deg) scale(1)}}
+.win-title{font-family:var(--display);font-weight:900;font-size:clamp(44px,9vw,92px);line-height:.9;text-transform:uppercase;color:var(--tape);opacity:0;transform:translateY(12px)}
+.win.party .win-title{animation:titleUp .5s ease-out forwards}
+@keyframes titleUp{to{opacity:1;transform:none}}
+.win-sub{font-size:clamp(17px,2.4vw,22px);min-height:1.4em}
+.win-sub b{color:var(--safe);font-family:var(--display);font-size:1.4em}
+.win-skip{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#000a;border-color:#ffffff40;font-size:13px;padding:6px 12px}
+/* attention: anything new gets a short animation so eyes go there */
+@keyframes ctaPulse{0%{box-shadow:0 0 0 0 #f2c230b3}70%{box-shadow:0 0 0 14px #f2c23000}100%{box-shadow:0 0 0 0 #f2c23000}}
+@keyframes ctaPulseRed{0%{box-shadow:0 0 0 0 #e2483db3}70%{box-shadow:0 0 0 14px #e2483d00}100%{box-shadow:0 0 0 0 #e2483d00}}
+@keyframes ctaNudge{0%,100%{transform:none}30%{transform:scale(1.06)}60%{transform:scale(.98)}}
+.btn.cta{animation:ctaNudge .5s ease-out .15s both, ctaPulse 1.5s ease-out .6s infinite}
+.btn.blood.cta{animation:ctaNudge .5s ease-out .15s both, ctaPulseRed 1.5s ease-out .6s infinite}
+.btn.cta:hover{animation-play-state:paused}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes hiliteIn{0%{opacity:0;transform:translateX(-8px);background-size:0% 100%}50%{opacity:1;transform:none}100%{background-size:100% 100%}}
+.postcard li.in{animation:hiliteIn 1.2s ease-out both;background-image:linear-gradient(#f2c23066,#f2c23066);background-repeat:no-repeat;background-position:0 85%}
+@keyframes traitFlash{0%,35%{background:#f2c23030;box-shadow:inset 3px 0 0 var(--tape)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+.trait.flash{animation:traitFlash 2.2s ease-out}
+@keyframes stampIn{0%{transform:rotate(8deg) scale(2.6);opacity:0}60%{transform:rotate(8deg) scale(.92);opacity:1}100%{transform:rotate(8deg) scale(1);opacity:1}}
+@keyframes cardKnock{0%,100%{transform:none}25%{transform:translateX(-4px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.suspects .sus.just{animation:cardKnock .45s .1s}
+.suspects .sus.just::after{animation:stampIn .4s ease-out both}
+@keyframes bumpK{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+.clock .t.bump{animation:bumpK .35s ease-out;transform-origin:right center}
+.panic.bump .bar{animation:barGlow 1s ease-out}
+@keyframes barGlow{0%{box-shadow:0 0 0 0 #e2483daa}100%{box-shadow:0 0 0 10px #e2483d00}}
+@keyframes ping{0%,100%{transform:none}20%{transform:translateY(-5px)}40%{transform:none}60%{transform:translateY(-3px)}}
+
+
+/* ---------- layout: map stage + case file ---------- */
+html,body{height:100%}
+body{overflow:hidden;padding-block:0}
+.wrap{max-width:1680px;margin:0 auto;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding-bottom:12px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:14px;min-height:0}
+.stage{position:relative;min-height:0;min-width:0}
+.mapbox{height:100%}
+.casefile{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+.cf-handle{display:none}
+.cf-arrest{position:sticky;bottom:0;margin-top:auto;display:flex;align-items:center;gap:12px;padding:14px 0 2px;background:linear-gradient(transparent,var(--night) 35%)}
+.cf-arrest .btn{flex:1;padding:12px 16px;font-size:16px}
+.cf-log summary{cursor:pointer;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.cf-log .log{margin-top:8px;max-height:none}
+.suspects{grid-template-columns:1fr!important}
+header{padding-block:10px 0}
+
+/* postcard on the map (top-left): tonight's clues, the riddle, and what to do now */
+.m-post{position:absolute;left:12px;top:12px;z-index:4;width:min(380px,calc(100% - 24px));background:var(--paper);color:var(--paperInk);border-radius:4px;padding:10px 14px 12px;box-shadow:0 10px 26px #000b;transform:rotate(-.5deg);overflow:hidden}
+.m-post .pp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--type);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.m-post .stamp{border:1.5px dashed var(--blood);color:var(--blood);padding:1px 6px;transform:rotate(3deg);white-space:nowrap}
+.m-post ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px;font-family:var(--type);font-size:15px;line-height:1.45}
+.m-post li{padding-left:16px;position:relative}
+.m-post li::before{content:"✎";position:absolute;left:0;opacity:.6}
+.m-post li b{font-weight:400;background:linear-gradient(transparent 55%,#f2c23070 55%)}
+.m-post .pp-riddle{margin-top:6px;padding-top:6px;border-top:1px dashed #0003;font-family:var(--type);font-size:14px}
+.m-post .pp-riddle.locked{opacity:.55;font-size:12px}
+.m-post .pp-hint{margin-top:8px;padding-top:8px;border-top:2px solid var(--paperInk);font-family:var(--body);font-size:14.5px;line-height:1.35;display:grid;gap:3px}
+.m-post .pp-hint .go{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a8291f}
+.m-post .warn{color:#b3241b;font-weight:700}
+.m-post .g-timer{font-family:var(--body);font-size:12px;color:#5a503c;font-variant-numeric:tabular-nums}
+.m-post .g-timer b{color:#b3241b}
+.m-post .g-timer i{position:absolute;left:0;bottom:0;height:4px;background:var(--tape);transition:width .2s linear}
+.m-post .g-timer.late i{background:var(--blood)}
+.m-post .g-timer.fast i{animation:throb .6s ease-in-out infinite}
+.m-post.fresh .pp-hint{animation:hintFlash 1s ease-out}
+@keyframes hintFlash{0%{background:#f2c23080}100%{background:transparent}}
+.maplabel{left:auto;right:14px;top:10px;text-align:right}
+
+/* result messages on the map (bottom-center) */
+.m-toast{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;width:min(540px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--tape);border-radius:10px;padding:10px 36px 10px 14px;box-shadow:0 12px 30px #000d;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.m-toast.hot{border-left-color:var(--blood)}
+.m-toast.good{border-left-color:var(--safe)}
+.m-toast .tag{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tape);margin-right:6px}
+.m-toast .tag.red{color:var(--blood)}
+.m-toast .tx{position:absolute;right:6px;top:4px;background:transparent;border:0;color:var(--muted);font-size:20px;line-height:1;padding:4px 6px}
+.m-toast .tb{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.m-toast .tb .btn{padding:6px 12px;font-size:13px}
+.m-toast.pop{animation:toastIn .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes toastIn{from{transform:translate(-50%,14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+
+/* phones and narrow windows: map fills the screen, case file slides up from the bottom */
+@media (max-width:899px){
+  .brand small{display:none}
+  .brand{font-size:22px}
+  .stop span{display:none}
+  .stop b{width:28px;height:28px;font-size:12px}
+  .tracker::before{transform:none;top:calc(50% - 2px)}
+  .tracker{flex-basis:100%;order:3}
+  .clock .t{font-size:26px}
+  .panic{min-width:100px}
+  header{gap:6px 14px;padding-block:8px 0}
+  .wrap{padding-bottom:0}
+  .main{grid-template-columns:1fr;padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  .casefile{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:82%;background:var(--night);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -12px 30px #000c;
+    padding:0 max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));transform:translateY(calc(100% - 62px - env(safe-area-inset-bottom,0px)));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .casefile.open{transform:none}
+  .cf-handle{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2;min-height:62px;margin:0 calc(-1 * max(12px,env(safe-area-inset-left,0px)));padding:0 18px;background:var(--panel);border:0;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;text-align:left}
+  .cf-handle b{font-family:var(--display);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.04em}
+  .cf-handle span{color:var(--tape);font-weight:700;font-size:14px}
+  .cf-handle i{margin-left:auto;font-style:normal;color:var(--muted);transition:transform .3s}
+  .casefile.open .cf-handle i{transform:rotate(180deg)}
+  .cf-handle.ping{animation:ping .8s ease-out 2;color:var(--tape)}
+  .m-post{width:calc(100% - 24px);padding:8px 12px 10px}
+  .m-post ul{font-size:14px}
+  .m-toast{bottom:40px}
+  .legend{font-size:10.5px;gap:4px 10px;right:12px}
+  .maplabel{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Five Borough Killer<small>A deduction game for NYC game night</small></div>
+    <div class="tracker" id="tracker" aria-label="Boroughs, in the order the killer strikes"></div>
+    <div class="panic" id="panic" title="Every death and every wrong arrest raises panic. At 100% the mayor takes you off the case."><span>City panic <b id="panicN">0%</b></span><div class="bar"><i id="panicFill"></i></div></div>
+    <div class="arrest">
+      <button class="sound" id="pauseBtn" aria-pressed="false">Pause</button>
+      <button class="sound" id="soundBtn" aria-pressed="true">Sound on</button>
+    </div>
+    <div class="clock"><div class="t" id="clockT">11:00 PM</div><div class="r" id="clockR">4h until 3:00 AM</div></div>
+  </header>
+
+  <div class="main" id="main">
+    <div class="stage">
+      <div class="mapbox" id="mapbox">
+        <svg id="map" viewBox="0 0 1000 996" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of New York City's five boroughs">
+          <defs><mask id="flMask" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="12000" height="12000"><rect id="flRect" x="-5000" y="-5000" width="12000" height="12000" fill="white"/><circle id="flHole" cx="-999" cy="-999" r="10" fill="black"/></mask></defs>
+          <g id="boros"></g><g id="route"></g><g id="pins"></g><g id="me"></g><g id="cine"></g>
+        </svg>
+        <div class="maplabel" id="mapLabel"></div>
+        <div class="m-post" id="mPost" hidden aria-live="polite"></div>
+        <div class="m-toast" id="mToast" hidden aria-live="polite"></div>
+        <div class="cinecap" id="cineCap" hidden></div>
+        <div class="mappop" id="mapPop" hidden></div>
+        <div class="legend"><span><i style="background:var(--tape)"></i>Park</span><span><i style="background:var(--tape);border-radius:2px"></i>Subway station</span><span><i style="background:var(--tape);border-radius:0;transform:rotate(45deg) scale(.85)"></i>Landmark</span><span><i style="background:transparent;box-shadow:0 0 0 2px var(--wave)"></i>Waterfront</span><span><i style="background:var(--blood)"></i>Victim killed</span><span><i style="background:var(--safe)"></i>Saved</span></div>
+      </div>
+    </div>
+    <aside class="casefile" id="casefile" aria-label="Case file">
+      <button class="cf-handle" id="cfHandle" aria-expanded="false"><b>Case file</b><span id="cfLeft"></span><i aria-hidden="true">▲</i></button>
+      <section class="card" id="reveal" hidden></section>
+      <section class="card" id="cfProfile">
+        <div class="eyebrow">Killer profile · built from the evidence</div>
+        <div class="profile" id="profile"></div>
+      </section>
+      <section class="card" id="cfSus">
+        <div class="eyebrow">Suspects · <span class="left" id="leftN"></span></div>
+        <p class="howto" style="margin:6px 0 10px">Anyone who doesn't fit the profile is ruled out automatically.</p>
+        <div class="suspects" id="suspects"></div>
+      </section>
+      <details class="card cf-log" id="cfLog"><summary id="logSum">Night log</summary><div class="log" id="logList"></div></details>
+      <div class="cf-arrest" id="cfArrest"><div class="badges" id="badges" title="Wrong arrests you can afford"></div><button class="btn blood" id="accuseBtn">Make an arrest</button></div>
+    </aside>
+  </div>
+</div>
+<div class="win" id="winCine" hidden>
+  <div class="sirens"></div>
+  <canvas id="tape" aria-hidden="true"></canvas>
+  <div class="win-flash" id="winFlash"></div>
+  <div class="win-inner">
+    <div class="mug" id="mug">
+      <div class="mug-chart" aria-hidden="true"><span>6'6"</span><span>6'0"</span><span>5'6"</span><span>5'0"</span><span>4'6"</span></div>
+      <div class="mug-face" id="mugFace"></div>
+      <div class="mug-plate"><b>Five Borough Killer</b><span id="mugName"></span><span id="mugCase"></span></div>
+      <div class="mug-stamp" id="mugStamp">Arrested</div>
+    </div>
+    <div class="win-title" id="winTitle">You got them!</div>
+    <div class="win-sub" id="winSub"></div>
+  </div>
+  <button class="btn win-skip" id="winSkip">Skip ›</button>
+</div>
+<div class="ov" id="ov" hidden></div>
+<div class="blackout" id="blackout" hidden><div class="bt" id="blackoutT">3:00 AM</div></div>
+<div class="cineblock" id="cineBlock" hidden><button class="btn" id="skipCine">Skip ›</button></div>
+
+<script>
+const MAP = {"W": 1000, "H": 996.3, "k": 0.7581343361976521, "minx": -56.29905580603765, "maxy": 40.918, "s": 2355.4061601672925, "paths": {"Staten Island": "M317.5,635.3L323.2,635.6L331.3,642.9L332.9,643.0L333.3,641.2L332.7,642.3L334.5,644.3L336.3,642.9L335.2,644.8L337.3,647.3L335.5,649.0L338.7,648.9L333.7,650.4L338.9,650.1L333.8,650.9L334.1,652.6L339.3,652.3L333.8,653.6L333.8,658.1L335.0,659.1L333.1,660.0L333.3,662.8L335.5,662.7L333.3,663.0L334.0,677.6L342.8,681.2L334.1,678.4L335.2,685.1L333.0,685.7L334.5,685.7L335.3,691.1L339.2,698.5L345.5,704.5L346.5,703.4L346.1,704.9L347.4,703.8L345.7,706.9L349.5,706.2L348.0,707.8L350.2,708.2L349.4,709.0L354.6,715.2L356.5,721.0L357.1,718.9L356.7,721.2L359.1,723.0L363.4,731.9L368.2,735.1L368.9,747.8L371.0,749.5L367.0,752.0L353.3,767.8L348.2,774.9L349.4,776.7L344.2,780.3L337.6,788.6L336.6,791.0L338.1,792.3L336.1,791.7L330.4,797.9L333.3,800.2L330.2,798.1L328.9,800.1L329.7,801.1L328.5,800.3L322.7,806.3L323.8,807.7L322.6,806.4L320.5,808.0L310.8,819.0L309.1,822.1L310.3,823.1L308.5,821.8L304.9,826.7L303.6,825.9L301.8,827.4L296.3,836.8L293.9,835.8L291.8,838.3L288.9,843.6L289.6,845.5L287.9,844.6L284.3,847.2L282.4,852.1L283.3,853.6L280.2,852.9L277.1,859.7L272.6,857.0L267.3,863.3L262.9,871.8L256.2,871.8L253.5,873.1L250.4,877.5L245.5,878.9L230.9,903.2L221.1,914.8L219.8,915.6L216.3,914.0L213.2,904.2L213.6,901.4L225.3,900.6L230.0,895.4L228.9,894.3L227.8,895.6L228.7,896.2L227.8,895.6L227.9,897.1L227.2,896.3L227.6,897.4L226.1,897.5L226.7,898.4L225.2,898.4L232.2,890.4L232.7,891.6L231.2,891.7L232.1,892.3L231.2,891.7L231.3,893.3L230.6,892.4L231.0,893.6L228.9,894.3L230.1,895.3L235.5,889.0L236.8,884.3L233.9,878.4L230.2,875.3L225.9,874.2L221.7,875.1L219.3,876.7L220.7,878.9L218.7,877.2L219.9,879.3L217.9,876.2L216.3,878.3L218.5,880.3L216.5,878.7L217.8,881.1L216.0,879.3L215.1,880.2L217.2,882.0L215.1,880.3L216.2,883.0L213.6,880.8L215.7,882.9L213.8,881.8L215.4,883.7L213.2,883.0L214.5,884.8L211.9,883.1L213.7,885.1L211.8,883.2L213.8,885.7L211.9,884.3L211.1,885.2L212.6,887.0L210.2,885.0L211.2,891.9L210.2,894.7L211.0,894.1L210.4,895.2L212.0,897.1L210.4,895.2L211.5,897.2L207.4,897.1L205.8,900.2L197.8,903.9L195.2,907.9L192.0,909.0L185.7,915.3L185.4,917.2L183.9,916.3L179.1,920.3L174.5,920.5L160.7,930.3L158.4,929.3L155.9,930.5L147.2,939.3L141.0,935.9L134.2,939.0L127.7,946.1L127.1,949.0L125.5,948.5L115.7,961.1L113.4,961.2L107.7,957.6L107.0,954.8L108.8,953.7L93.6,956.6L89.8,959.1L90.5,960.1L89.5,959.4L83.0,969.5L80.2,970.3L75.7,976.7L62.5,980.4L58.4,979.1L51.5,980.2L41.4,984.6L36.0,990.3L28.0,990.3L22.9,993.6L18.4,991.9L15.9,987.1L12.1,984.0L8.4,975.0L7.9,966.4L11.3,962.4L9.8,961.1L11.3,962.3L11.9,961.3L11.6,957.1L12.4,957.6L14.4,953.9L14.1,952.3L17.7,949.1L16.9,946.6L19.3,949.0L18.0,946.5L18.9,947.6L20.5,946.5L19.7,944.1L18.9,944.6L20.5,943.4L19.8,944.0L22.3,947.5L24.2,947.0L23.2,944.1L24.1,945.3L26.4,943.8L25.7,942.0L31.6,941.4L36.0,937.4L33.6,935.0L30.5,934.6L30.7,928.0L28.6,925.7L33.0,910.4L31.8,903.1L28.3,897.7L26.2,897.3L27.8,895.0L25.7,888.1L21.4,883.1L24.8,876.9L29.7,871.8L30.5,873.6L32.5,873.9L42.0,865.8L42.2,861.2L44.8,859.7L47.6,860.9L52.2,853.7L54.8,853.9L56.5,851.7L65.3,852.5L66.8,854.1L70.4,852.9L71.9,855.9L73.1,855.4L72.8,853.1L73.9,855.8L73.7,852.6L75.4,855.0L78.5,853.7L80.8,852.1L80.4,850.8L83.4,851.2L85.7,847.1L87.2,842.1L86.8,835.0L92.8,818.5L96.4,795.2L99.3,787.4L99.8,775.2L98.7,775.5L98.8,774.3L103.5,770.5L101.7,769.9L103.5,770.2L103.0,769.0L107.8,763.9L112.0,753.7L109.4,745.0L103.2,735.0L102.1,729.5L102.8,717.7L106.3,710.6L105.2,701.0L106.4,700.7L104.2,694.6L105.7,677.5L106.4,674.9L112.9,670.4L117.1,662.9L116.7,660.9L118.6,660.8L131.2,646.8L134.2,645.1L136.3,649.5L136.3,643.9L141.3,643.4L142.8,644.7L143.0,642.4L143.3,644.5L144.2,642.9L144.5,643.9L143.6,650.3L144.3,647.8L146.0,649.8L147.8,647.4L149.4,649.3L148.8,646.8L150.7,647.0L150.6,643.7L152.9,642.7L155.5,644.9L155.9,647.9L158.3,648.1L157.9,652.4L155.4,653.7L157.9,652.4L158.8,648.7L158.6,650.7L162.4,649.8L166.9,651.5L167.7,649.1L168.2,651.9L169.7,649.6L169.3,653.3L170.1,653.9L170.7,651.5L171.1,654.8L171.4,652.3L171.7,655.1L172.8,652.5L175.6,653.4L174.5,657.7L176.0,656.1L176.4,658.1L177.0,656.2L176.6,658.2L177.9,658.5L178.8,655.0L178.2,658.7L178.8,657.8L179.8,660.0L180.3,657.6L182.3,659.6L182.6,657.4L182.5,659.6L186.3,660.6L187.8,660.2L188.0,656.7L188.2,661.1L191.4,661.6L192.3,658.9L192.8,660.3L194.3,660.1L193.9,656.2L197.4,660.9L198.4,657.9L199.0,660.8L198.6,657.4L205.0,656.3L207.4,657.4L210.2,654.1L224.4,650.4L229.9,651.0L231.8,653.1L233.1,651.6L232.2,653.1L233.4,654.0L234.1,652.0L234.3,654.3L236.6,654.4L237.5,656.4L237.4,654.2L239.2,654.2L238.6,651.7L239.9,651.5L239.3,654.3L242.6,654.5L245.4,653.4L245.0,651.8L246.4,651.1L250.1,652.0L250.1,649.6L251.6,651.3L251.1,649.2L252.5,651.2L252.1,648.8L252.9,651.2L255.1,650.9L255.0,647.7L256.0,649.8L255.9,647.3L256.9,649.6L258.3,649.0L260.8,645.1L262.7,644.1L261.0,645.2L261.9,646.0L268.3,641.9L278.4,641.3L287.9,642.9L298.2,640.7L311.2,633.9L317.5,635.3Z", "Brooklyn": "M708.4,787.0L700.5,792.2L698.3,792.1L695.8,788.9L694.4,779.9L696.8,773.8L700.7,770.2L702.9,768.1L706.6,769.2L711.6,776.0L711.3,781.7L708.4,787.0ZM607.3,750.0L613.8,753.4L619.5,762.8L619.7,767.7L616.5,769.0L614.4,767.5L610.9,761.5L603.9,755.3L603.3,752.2L607.3,750.0ZM727.8,755.3L720.1,758.3L713.5,757.3L708.4,749.5L709.0,746.6L712.9,742.9L723.5,744.6L727.2,746.8L730.8,751.8L727.8,755.3ZM731.3,719.9L732.7,720.5L733.0,724.7L732.0,725.1L733.2,725.9L729.7,727.2L726.4,730.8L724.2,730.4L725.7,731.9L723.1,731.4L723.6,728.8L721.5,725.6L721.0,723.0L722.5,725.2L728.6,724.9L727.4,722.7L729.1,723.2L731.3,719.9ZM741.5,716.1L746.7,719.1L748.8,722.1L750.4,719.9L752.3,720.8L753.3,718.2L756.7,720.3L752.0,730.4L749.9,729.6L749.8,727.9L749.1,728.9L751.1,731.1L747.6,733.0L749.3,734.5L748.0,738.0L742.1,739.2L746.5,737.4L744.0,737.3L743.0,733.9L742.7,738.3L741.8,733.5L740.5,734.3L741.2,737.2L736.7,737.0L737.3,735.2L739.4,734.2L738.6,731.8L737.6,734.7L732.8,734.8L732.7,733.6L736.5,732.6L737.8,730.0L741.3,730.0L738.8,729.5L740.4,726.0L739.8,722.1L741.3,723.0L739.9,716.8L741.5,716.1ZM761.2,699.6L760.7,715.1L753.9,712.4L758.6,708.1L759.0,705.4L757.6,702.8L758.5,702.0L758.8,703.1L759.0,700.8L761.1,702.7L759.9,701.6L761.2,699.6ZM731.7,694.1L734.9,696.3L730.6,701.3L720.9,702.6L718.8,700.7L720.4,698.4L723.1,697.3L724.1,700.0L728.8,700.6L729.8,697.6L727.9,694.9L731.7,694.1ZM698.7,708.1L689.4,711.7L680.4,711.1L679.1,709.1L679.0,704.4L683.5,697.5L702.8,682.5L704.5,683.2L705.8,686.5L702.7,694.0L704.9,697.5L705.2,701.2L704.0,705.4L698.7,708.1ZM726.8,673.6L729.2,676.3L728.4,677.4L725.7,676.3L721.7,678.5L717.9,678.3L716.9,677.1L718.8,671.8L722.5,671.8L723.9,669.8L727.1,669.4L728.0,670.6L726.8,673.6ZM738.6,665.9L736.1,671.7L733.9,673.3L732.0,673.2L732.4,668.7L735.5,660.1L737.6,658.0L742.4,662.6L741.0,665.0L738.6,665.9ZM545.7,421.3L559.8,426.5L558.8,432.4L561.5,427.2L562.2,429.9L563.4,428.0L567.2,430.0L571.8,440.1L574.8,443.5L590.6,448.9L599.0,468.3L598.2,470.2L591.3,471.7L589.8,473.3L590.2,476.4L585.4,478.2L587.1,481.2L584.6,482.7L585.7,486.2L583.4,487.6L585.9,486.8L588.6,492.9L586.5,485.6L587.9,484.8L586.4,485.1L586.0,483.9L588.5,482.5L587.8,478.4L592.1,476.9L591.2,474.3L592.4,473.2L598.8,471.2L600.6,472.7L601.7,475.0L598.4,477.5L605.8,488.7L603.8,491.3L621.8,505.4L619.8,507.9L623.8,511.0L621.8,513.6L635.2,523.6L632.5,527.3L640.4,533.3L639.5,534.5L642.1,541.3L640.8,542.0L649.2,555.1L653.3,548.1L656.1,552.4L660.4,548.8L661.4,550.6L670.5,544.8L679.5,534.3L689.2,527.2L698.4,524.9L703.5,556.1L707.0,555.0L708.4,562.8L710.1,562.6L713.6,581.2L718.5,580.2L722.0,598.6L717.1,599.6L718.5,607.4L708.6,611.8L709.5,613.3L708.4,614.9L709.6,617.9L712.7,619.3L719.2,630.6L717.2,637.7L719.3,646.1L709.1,648.8L702.3,654.8L703.1,656.0L698.8,652.6L695.3,643.4L691.8,641.7L680.0,620.4L679.1,620.9L690.7,642.0L690.6,645.6L696.6,657.3L700.0,659.2L697.1,661.7L697.2,659.6L691.0,663.4L687.8,662.2L681.1,657.1L677.7,652.5L678.5,650.1L675.8,649.0L674.7,646.0L672.5,644.1L668.6,645.3L665.3,640.8L664.8,636.3L660.5,632.8L658.6,633.2L662.9,640.6L661.8,638.5L663.9,638.0L663.1,638.8L665.3,642.3L664.3,642.9L665.5,642.5L667.4,645.8L671.9,649.0L679.4,659.0L681.0,658.8L683.7,664.3L681.8,667.6L672.1,676.1L671.3,679.4L673.9,682.4L672.0,684.1L669.4,681.1L665.1,682.3L655.3,694.0L650.9,696.1L614.2,673.6L611.6,674.9L613.2,677.3L635.8,690.5L633.3,688.1L638.3,691.4L637.0,691.3L637.8,692.4L638.8,691.5L637.7,693.3L641.0,695.5L641.9,698.0L649.2,698.5L650.7,702.4L648.9,708.2L650.2,714.8L656.3,716.5L659.0,718.8L653.6,722.6L657.3,721.9L658.8,720.1L661.3,722.0L660.2,724.7L656.7,727.4L654.7,733.1L645.8,736.5L642.6,735.8L640.9,732.4L642.4,725.3L640.4,721.5L638.4,721.2L640.5,724.3L630.0,711.3L630.8,710.6L629.9,711.1L630.2,709.9L629.4,710.5L627.2,707.9L627.9,710.1L626.5,710.1L628.6,712.0L626.5,710.1L626.9,709.0L625.7,710.4L638.8,724.5L639.9,735.4L633.5,737.5L632.2,734.0L627.4,733.3L625.3,734.9L628.0,739.4L623.4,740.8L618.5,739.6L613.0,733.0L613.7,728.6L613.2,726.8L613.4,728.7L612.3,728.2L614.0,724.3L617.0,721.6L616.2,716.1L617.5,713.8L613.5,717.1L614.4,716.4L614.5,718.6L613.2,717.4L614.8,721.2L610.5,725.0L611.3,726.3L609.7,729.0L610.7,729.8L608.9,729.5L610.5,731.0L608.3,730.1L610.3,732.0L608.0,730.8L617.1,742.3L618.8,742.2L618.8,743.4L619.6,742.5L619.4,743.8L620.2,742.7L619.5,743.8L622.2,744.0L620.4,742.7L623.5,743.2L622.2,743.9L623.6,744.2L626.7,742.7L623.7,744.3L626.7,745.2L628.9,743.7L636.2,743.3L644.1,740.7L650.7,741.9L656.4,741.2L664.8,736.6L671.5,735.9L673.7,739.2L672.6,742.2L679.6,767.6L679.1,769.3L680.4,770.5L680.7,777.2L684.4,784.6L679.1,795.8L667.6,800.5L658.6,801.1L650.9,803.7L649.1,798.5L648.8,788.9L645.0,778.5L643.5,779.4L644.7,778.2L643.3,777.2L640.7,778.7L642.8,777.6L641.7,777.1L635.2,779.8L631.2,777.2L630.1,778.4L631.4,779.6L622.3,781.7L621.3,776.1L622.4,769.9L620.5,759.9L614.6,750.8L604.8,745.1L602.9,745.4L599.5,749.9L591.4,744.0L589.9,742.2L590.6,739.8L587.5,739.7L585.5,742.7L590.7,747.9L594.3,749.2L604.0,760.7L610.4,765.3L616.3,771.8L616.9,775.3L608.6,782.1L598.3,782.8L594.3,777.9L593.5,778.6L594.0,777.2L592.7,778.0L593.9,776.8L592.8,777.1L600.1,769.9L591.7,775.9L591.7,774.6L590.7,775.4L591.5,774.6L589.2,773.9L588.1,771.9L589.4,763.1L589.1,764.1L588.5,762.2L586.1,762.5L587.8,761.9L584.6,761.0L587.5,768.0L587.1,773.7L588.1,775.3L589.1,775.0L588.6,776.2L589.8,775.8L588.6,776.2L589.8,778.3L586.9,778.9L587.0,779.9L591.8,779.5L592.6,782.3L593.7,781.1L597.7,785.2L606.8,785.2L614.9,781.5L618.8,781.8L620.4,783.0L620.6,788.2L616.7,789.6L612.0,788.6L615.3,790.6L621.6,789.1L622.2,791.9L616.0,792.5L599.2,787.7L589.9,788.1L587.2,789.7L578.3,788.3L569.6,788.9L568.6,787.6L566.9,787.8L567.8,788.8L560.2,787.7L561.1,788.6L559.9,787.7L547.3,789.1L547.7,791.4L554.1,790.7L566.5,793.8L584.7,793.1L587.4,804.9L586.6,806.3L580.5,807.4L577.7,805.9L577.3,806.9L566.9,807.0L563.8,806.0L563.2,807.3L561.2,806.6L560.9,807.6L549.0,809.8L538.5,810.1L537.5,811.6L536.0,810.4L522.9,811.8L518.8,813.0L519.2,814.3L518.3,813.0L515.5,813.5L515.7,815.1L515.0,813.5L513.4,813.6L511.9,814.2L512.1,815.8L511.2,814.3L508.1,815.0L508.2,816.3L507.3,814.9L504.9,815.3L504.2,816.9L502.8,815.2L500.3,816.1L501.0,816.8L500.0,815.7L495.0,816.0L493.4,816.4L494.0,820.8L493.3,816.4L480.7,819.1L462.9,818.5L460.7,819.2L460.6,820.7L459.8,815.6L455.7,812.9L444.4,809.9L442.8,808.2L441.0,801.2L443.8,795.9L453.5,791.5L463.3,793.1L467.5,792.1L468.4,794.5L484.9,798.9L488.0,796.6L489.2,792.1L485.7,797.0L479.2,793.6L481.7,785.2L472.4,790.9L464.0,788.9L463.6,786.3L467.7,783.5L464.8,782.7L465.1,781.4L474.9,775.7L467.9,779.0L473.4,775.5L472.6,774.1L463.6,780.9L463.6,779.3L468.1,776.5L465.2,774.4L469.3,768.8L465.2,770.0L463.9,769.1L467.2,764.3L462.3,766.6L456.9,757.4L442.2,745.8L430.1,742.9L427.0,740.7L408.9,736.6L399.9,727.1L392.0,712.2L389.5,691.5L391.0,677.7L398.6,657.2L395.2,655.4L398.7,656.8L400.5,653.3L398.7,650.8L403.4,644.6L406.6,646.4L409.8,642.4L412.4,644.4L412.7,643.3L413.9,645.3L417.8,640.1L411.2,634.8L411.8,634.1L419.5,639.0L421.2,636.9L418.7,631.8L419.9,629.8L417.8,628.9L418.7,627.8L420.1,629.6L421.0,628.6L418.9,626.7L423.5,628.5L419.0,624.8L426.3,629.3L424.4,626.7L427.0,628.3L421.8,624.1L425.1,626.0L426.5,624.6L422.8,621.6L425.7,622.7L425.6,619.8L431.0,623.0L431.9,622.1L428.5,618.7L432.4,621.7L433.7,620.0L428.9,616.0L434.6,618.7L430.2,613.9L431.1,612.8L436.0,616.6L436.7,615.6L432.7,611.3L437.4,614.9L438.5,613.3L433.1,609.0L436.5,605.9L443.1,610.3L444.5,608.4L439.2,604.1L441.7,603.0L448.9,608.8L451.0,606.4L445.8,602.0L447.2,600.0L456.6,604.3L453.7,600.4L457.5,603.2L458.1,602.4L453.6,600.0L450.6,596.4L453.5,598.7L454.2,597.0L454.2,598.5L457.8,601.3L454.9,596.7L455.6,595.8L462.3,600.9L465.1,597.3L459.1,592.5L464.3,590.1L466.0,587.8L466.5,580.4L463.7,587.2L460.3,587.5L459.1,590.4L453.8,588.9L451.9,593.4L455.8,582.4L454.6,582.0L450.8,591.1L451.6,587.5L446.7,587.6L443.7,595.7L434.1,596.3L432.3,593.9L429.8,580.3L433.0,581.7L434.8,596.1L435.8,594.8L442.4,594.2L445.8,586.3L443.5,582.8L438.8,584.8L443.3,582.6L438.8,580.9L437.1,582.4L438.9,579.1L436.3,581.7L441.1,576.3L440.4,575.7L437.3,579.1L435.1,577.3L438.3,573.7L437.6,573.1L431.8,579.6L430.7,578.8L433.4,575.6L432.1,574.9L432.4,571.8L430.6,572.2L432.3,568.8L429.0,568.6L428.7,567.4L431.4,565.5L431.4,564.3L429.2,564.4L431.7,564.0L429.4,563.0L429.9,561.4L441.4,552.1L442.6,553.7L439.1,556.6L441.0,559.6L447.0,552.9L445.0,550.3L443.0,551.4L450.0,545.8L453.8,546.0L459.0,536.0L462.6,536.7L461.2,531.4L474.0,503.2L478.3,502.4L480.5,504.0L481.7,501.9L485.2,502.8L485.8,501.4L498.3,500.8L498.4,499.6L501.7,499.4L502.3,500.6L503.0,499.3L502.6,502.0L505.0,503.6L504.4,505.9L507.2,502.4L505.5,506.9L506.9,508.4L508.3,506.5L507.1,508.9L509.7,509.7L507.6,514.5L510.5,510.4L513.6,513.1L511.1,509.9L512.2,509.5L516.5,513.5L511.9,507.8L512.8,507.1L518.8,512.3L512.8,505.6L519.2,510.3L519.7,509.4L509.5,499.2L511.8,500.0L513.3,498.9L509.6,495.4L510.3,494.6L515.9,499.7L516.0,497.1L512.9,492.7L513.7,492.1L517.4,497.3L517.5,501.9L522.3,505.4L519.1,501.5L517.7,488.9L519.0,487.5L518.0,486.9L519.2,487.0L522.8,473.5L526.6,468.2L526.3,466.1L527.7,466.3L530.8,460.7L532.8,454.9L531.9,454.2L539.4,455.4L538.5,453.6L532.8,452.6L533.9,445.9L531.6,433.3L538.6,423.7L541.2,421.9L545.7,421.3Z", "Queens": "M764.4,764.5L765.8,769.1L761.5,774.8L755.6,773.7L753.3,771.1L752.1,769.8L752.8,771.7L749.1,769.7L744.0,764.4L743.7,760.6L749.0,755.4L754.5,756.4L759.4,763.3L764.4,764.5ZM803.6,748.9L800.8,753.4L796.6,747.5L794.6,744.2L794.8,740.4L795.9,738.5L797.8,738.8L803.5,742.8L803.6,748.9ZM820.9,732.4L825.1,733.5L824.5,736.1L821.2,736.5L825.3,736.8L821.2,738.2L825.2,737.8L825.5,734.1L828.0,736.0L828.4,738.0L826.2,739.4L814.8,738.9L814.4,735.7L815.8,734.0L820.0,732.4L819.5,733.9L820.8,734.2L819.9,733.4L820.9,732.4ZM827.4,727.9L828.6,729.7L827.6,731.9L828.9,729.9L829.4,731.3L829.3,736.5L829.1,733.8L822.7,732.7L819.8,732.0L814.5,734.7L815.9,731.4L819.7,728.6L827.4,727.9ZM772.7,726.7L775.3,728.0L775.4,730.5L773.6,730.4L775.6,730.7L776.6,734.6L777.4,737.9L769.5,735.3L769.6,731.7L773.1,729.4L772.7,726.7ZM764.1,726.6L768.3,732.3L765.4,736.7L759.0,736.7L757.6,735.4L760.5,729.8L764.1,726.6ZM880.9,715.4L883.6,716.6L883.8,720.7L888.8,722.3L889.8,721.1L892.4,723.5L890.1,727.7L892.9,723.4L893.4,725.1L900.7,725.3L914.3,720.0L916.3,721.8L918.3,720.8L922.5,731.4L931.4,741.7L931.5,754.7L930.9,756.2L928.7,756.0L928.4,757.9L927.4,756.1L925.3,756.8L928.7,758.3L928.9,756.4L931.5,755.8L932.2,761.8L924.6,761.0L916.7,762.5L907.7,769.5L904.6,770.3L890.5,768.5L864.6,771.8L841.5,778.6L797.3,787.9L760.9,801.7L719.3,821.8L709.5,827.9L707.9,826.7L702.5,828.9L703.0,830.2L702.0,828.9L699.1,830.2L699.6,831.3L697.8,830.6L695.3,831.9L695.9,833.4L694.8,832.0L691.7,833.6L692.2,834.8L690.7,833.7L651.9,850.1L650.9,849.3L648.1,851.1L646.4,850.1L641.8,851.7L637.9,850.9L630.5,853.6L570.6,883.6L570.1,886.0L570.9,861.1L572.8,855.1L577.7,850.5L586.1,848.2L596.1,839.6L611.3,836.6L621.6,831.5L621.5,829.4L621.7,831.5L624.9,831.9L625.5,830.8L625.4,833.1L628.7,833.5L628.6,835.1L631.0,836.7L637.7,835.0L640.0,836.8L649.8,830.6L651.2,828.3L650.6,826.7L656.1,823.0L662.3,824.6L670.9,822.8L669.8,823.3L670.6,824.6L671.4,823.2L672.2,823.9L671.6,822.3L672.6,823.6L682.5,822.5L726.7,793.2L731.4,791.1L740.7,792.4L751.2,791.8L752.6,789.6L757.4,789.3L770.5,784.7L771.4,781.9L777.1,779.3L780.5,778.5L783.1,780.2L795.8,771.0L797.8,770.1L797.2,768.6L797.8,770.1L800.8,768.6L800.9,765.7L801.2,768.5L801.7,765.5L802.1,767.6L803.8,767.2L804.3,764.1L810.7,767.8L811.1,770.8L811.0,768.1L813.7,769.5L814.0,768.2L807.1,764.0L808.7,760.1L810.6,759.5L814.1,762.4L814.6,765.8L817.1,766.4L816.9,763.3L815.7,763.3L816.8,762.5L815.6,762.5L817.2,762.0L815.3,762.1L815.7,760.5L814.4,760.8L815.5,760.4L812.3,755.8L813.1,754.5L819.8,750.5L831.1,750.4L835.1,749.1L844.2,741.4L846.1,741.8L838.8,750.7L837.1,756.2L837.7,760.8L838.2,758.2L839.0,761.3L839.0,758.3L839.8,761.4L839.3,757.9L839.9,761.1L840.8,760.3L840.9,753.7L850.9,743.0L850.6,736.5L858.2,727.3L860.7,726.0L865.6,726.1L867.6,728.4L866.4,729.2L866.8,731.5L864.3,727.4L866.8,731.8L866.6,738.9L860.4,748.1L856.8,747.4L853.7,751.2L853.8,752.9L857.0,756.4L861.7,751.8L864.3,745.7L866.1,744.9L868.6,753.4L878.4,754.1L872.9,750.4L874.7,742.5L874.0,737.6L876.8,726.9L871.0,721.9L868.9,722.9L869.7,725.1L867.6,721.2L869.0,716.8L880.9,715.4ZM880.9,713.7L873.4,711.7L877.6,700.6L879.5,700.7L880.9,713.7ZM823.5,689.4L825.3,691.4L823.7,690.0L820.8,692.2L822.8,692.0L823.8,693.8L821.1,702.8L819.4,702.6L817.7,700.0L819.1,705.3L815.2,715.1L812.8,706.1L810.0,699.3L810.8,693.9L823.1,686.4L825.7,687.5L823.5,689.4ZM779.7,657.2L784.5,680.9L792.4,690.9L791.5,692.6L789.4,692.3L788.1,695.1L790.0,697.8L792.5,697.0L794.0,698.4L793.9,701.6L790.3,704.5L790.9,713.0L792.4,715.5L796.3,714.7L793.8,715.9L794.6,718.5L792.6,718.5L793.9,724.6L795.5,723.0L794.3,725.9L794.9,730.1L793.7,734.5L790.4,736.9L788.4,750.5L784.5,760.3L783.6,761.5L775.9,760.6L762.1,762.6L759.2,759.5L763.6,754.2L766.7,755.1L768.8,753.4L771.3,754.5L775.0,750.3L777.4,753.4L779.0,748.9L783.1,749.0L777.8,748.2L777.8,747.1L780.5,742.9L780.5,735.2L783.5,732.5L786.4,724.3L784.1,720.1L783.4,722.9L784.8,724.9L782.8,729.0L782.4,725.8L780.5,724.7L775.8,715.7L772.8,717.5L771.7,716.8L772.3,715.6L766.2,713.7L760.7,715.1L761.2,699.6L765.0,697.1L763.1,697.5L763.2,695.6L767.2,696.3L769.3,692.0L767.7,692.9L767.1,695.7L767.0,692.3L765.9,695.0L764.0,694.4L766.7,687.4L766.4,685.9L763.7,685.2L765.0,681.3L764.5,682.6L762.4,682.5L765.8,671.7L761.8,658.3L763.9,657.3L771.3,664.5L775.1,664.8L777.8,663.7L778.2,654.9L779.7,657.2ZM784.8,275.6L790.7,279.8L791.8,279.3L792.7,281.2L793.3,280.2L792.7,281.3L797.0,284.8L797.6,283.4L797.3,285.1L799.6,282.4L800.7,284.1L810.1,286.4L810.3,285.4L811.8,287.0L813.8,285.8L814.0,286.8L814.1,285.8L814.5,286.6L815.3,285.2L815.2,286.2L815.7,284.8L816.8,286.7L821.2,286.3L831.1,289.9L830.5,297.4L832.6,303.7L833.2,302.5L832.8,303.9L834.3,304.4L838.8,300.7L851.5,299.5L852.6,298.3L849.4,297.4L854.0,298.8L855.8,294.4L854.2,293.3L855.8,293.6L855.7,292.0L853.7,289.9L851.4,289.8L853.6,289.8L858.3,285.7L864.0,287.1L867.8,292.0L873.9,305.1L871.9,307.5L867.4,309.1L863.7,305.1L878.2,326.4L880.8,325.5L878.3,326.5L883.7,339.7L894.8,352.5L895.3,354.8L901.9,357.8L906.8,363.1L908.8,368.0L913.2,370.0L916.9,373.7L917.5,377.6L920.5,380.1L917.3,376.7L917.2,373.8L912.7,368.2L910.6,368.4L908.7,366.5L901.7,354.4L902.9,351.5L900.8,345.0L904.7,341.0L901.5,333.3L902.1,330.7L900.9,330.5L902.3,330.4L906.6,320.3L909.6,318.9L919.0,331.8L917.7,328.7L919.1,327.7L920.3,329.9L919.6,333.1L921.4,328.4L929.7,334.4L997.1,389.8L1000.0,421.1L986.3,447.9L969.8,451.3L945.8,461.3L952.0,490.0L954.2,561.6L950.8,574.3L949.6,588.8L950.3,600.4L949.4,600.5L954.3,615.4L955.2,625.7L945.9,630.4L937.3,631.9L926.0,638.6L924.9,651.3L926.0,653.6L924.5,654.5L929.5,664.9L928.6,666.2L924.0,666.2L926.8,661.2L925.2,659.2L921.5,659.8L921.9,657.1L920.0,661.7L917.3,663.2L916.4,662.4L919.1,658.7L916.0,662.1L917.6,653.9L915.6,647.3L912.8,642.6L911.7,643.2L902.2,636.4L913.0,646.9L915.3,651.5L913.3,665.6L887.3,679.2L883.9,679.7L881.3,682.5L877.5,690.8L877.4,695.5L875.5,697.8L874.7,702.4L872.0,700.9L873.6,695.0L871.9,693.5L865.7,703.6L871.9,693.4L863.3,683.9L858.1,684.7L847.8,701.8L849.2,708.9L851.4,712.3L855.7,714.7L855.6,716.9L850.8,720.9L848.3,720.9L846.8,723.1L841.7,725.3L836.8,731.1L837.2,729.1L832.8,727.9L830.7,724.6L823.2,722.0L822.9,720.7L820.0,720.9L822.6,717.6L823.1,712.4L826.3,709.8L831.1,696.0L837.9,696.4L840.8,694.8L850.7,682.7L850.9,678.0L849.4,675.1L844.8,673.0L840.2,668.3L837.9,669.3L837.9,668.3L824.8,675.9L837.8,668.2L835.3,664.5L822.8,658.5L799.9,644.7L788.7,640.0L783.5,633.7L779.5,618.7L782.6,607.4L788.0,605.1L798.9,607.3L801.0,607.1L801.0,606.0L788.1,602.7L779.5,607.6L776.9,618.4L780.2,635.9L778.6,633.1L775.2,632.5L774.7,631.1L774.6,635.1L770.6,633.3L766.2,627.4L765.0,622.4L769.6,616.9L767.1,618.2L764.8,622.0L763.9,620.7L769.7,614.3L767.6,611.5L768.6,610.9L767.6,608.1L768.4,610.9L767.4,611.6L769.5,614.0L765.6,617.1L764.5,619.7L762.7,613.6L764.4,616.7L763.2,612.8L765.8,611.7L761.8,612.3L766.4,633.7L765.2,636.2L757.9,635.0L752.3,602.0L750.0,603.2L757.3,641.8L739.7,645.1L733.0,645.1L727.8,637.9L733.3,628.0L730.7,627.6L727.7,630.0L721.4,628.0L720.2,624.6L717.4,624.2L715.5,619.6L711.9,616.1L714.6,614.8L714.9,611.3L713.9,610.3L712.5,611.5L713.2,609.3L712.1,610.7L712.6,612.3L714.7,611.7L712.7,615.0L711.4,614.8L711.2,612.3L709.5,613.3L708.6,611.8L718.5,607.4L717.1,599.6L722.0,598.6L718.5,580.2L713.6,581.2L710.1,562.6L708.4,562.8L707.0,555.0L703.5,556.1L699.3,525.9L698.4,524.9L689.2,527.2L679.5,534.3L670.5,544.8L661.4,550.6L660.4,548.8L656.1,552.4L653.3,548.1L649.2,555.1L640.8,542.0L642.1,541.3L639.5,534.5L640.4,533.3L632.5,527.3L635.2,523.6L621.8,513.6L623.8,511.0L619.8,507.9L621.8,505.4L603.8,491.3L605.8,488.7L603.2,483.2L599.9,480.5L599.8,477.8L603.0,475.6L606.1,475.8L603.1,474.9L597.9,460.6L599.2,457.9L606.5,457.7L598.4,455.8L590.7,446.9L581.2,444.9L574.9,441.6L568.5,429.1L560.8,425.1L568.8,421.0L574.0,412.4L571.4,411.7L572.0,412.8L569.3,418.6L566.6,421.3L558.7,424.2L546.8,419.7L540.3,420.3L534.4,423.8L531.8,423.3L531.0,421.5L533.5,418.3L532.3,417.4L533.5,416.7L533.6,413.0L536.1,411.0L534.7,409.8L537.9,408.5L536.3,407.1L538.4,407.5L536.9,406.3L538.4,405.7L537.2,405.1L541.0,398.3L547.9,401.0L542.3,397.9L542.5,396.4L544.5,396.6L545.5,392.8L565.2,361.6L571.7,353.3L580.5,348.5L581.4,345.2L576.0,342.6L575.3,340.2L577.9,332.3L582.5,329.5L586.1,330.1L589.5,333.9L591.8,333.1L612.2,315.2L620.4,303.0L623.3,302.1L625.3,299.3L642.3,303.8L650.1,311.7L645.1,318.6L640.8,318.7L638.3,324.4L640.6,320.7L645.3,320.3L652.9,315.1L649.9,317.6L652.2,319.7L651.1,321.1L652.5,319.7L651.2,321.3L653.3,319.2L655.2,320.7L656.6,319.2L655.8,318.1L657.8,319.9L655.3,320.8L657.7,323.0L656.2,326.1L657.7,326.2L658.6,328.4L656.2,331.2L658.2,333.7L657.4,337.1L658.7,331.8L660.6,330.3L661.7,335.6L660.4,340.0L661.7,340.3L668.4,338.2L668.2,339.1L671.6,338.9L669.9,336.9L670.9,335.7L668.9,325.8L671.7,324.4L680.9,323.7L680.6,319.4L679.1,318.3L680.7,319.3L681.5,317.9L687.2,321.5L694.2,310.8L696.8,312.5L700.2,307.7L696.7,313.1L697.4,316.5L699.1,316.4L697.5,316.6L692.3,322.5L696.0,322.1L691.9,323.1L723.1,343.4L720.6,348.0L718.1,347.0L721.0,351.2L719.6,350.6L715.4,355.5L709.4,356.2L716.4,367.3L718.5,364.9L717.2,363.8L718.5,364.9L719.7,362.6L718.6,364.9L720.4,365.7L718.6,365.0L717.5,366.5L720.3,368.3L717.5,366.6L716.8,367.6L723.8,371.8L730.9,373.5L733.4,371.6L732.4,369.6L728.4,371.2L732.5,369.2L734.7,371.7L744.5,363.7L745.1,361.3L750.8,359.8L751.6,358.0L750.7,355.4L749.4,357.3L742.0,359.3L736.1,356.2L733.9,350.6L734.5,346.8L732.2,344.1L729.8,344.3L732.2,344.0L734.0,340.2L734.0,329.7L732.3,327.9L732.8,326.3L729.5,327.5L732.5,325.9L727.9,327.0L732.9,325.3L729.2,325.0L733.0,324.9L732.3,322.5L730.5,322.4L732.3,322.4L733.5,319.7L722.7,320.4L722.4,317.6L720.6,317.2L720.3,318.2L717.7,316.3L716.9,312.8L715.2,312.1L715.4,313.2L717.6,308.5L720.0,309.3L721.5,306.9L727.1,305.7L723.6,304.8L724.2,300.9L727.4,298.8L725.4,296.0L725.6,292.0L727.4,289.8L733.8,293.6L734.4,288.7L738.8,287.0L741.8,289.9L743.7,289.9L744.1,288.5L744.9,289.2L744.1,286.9L745.0,288.7L746.0,288.3L744.9,285.2L747.5,289.4L747.7,286.8L749.8,285.3L749.3,283.4L753.8,281.4L749.5,283.6L750.1,285.2L752.9,285.6L755.2,292.4L756.1,296.6L754.4,299.1L755.7,300.4L754.5,300.5L754.9,303.8L755.1,302.5L757.8,302.5L762.6,305.0L765.3,303.4L764.0,301.4L765.4,298.3L769.7,296.7L770.5,295.6L769.2,294.4L771.6,294.7L770.0,286.9L768.8,285.8L767.8,287.0L768.3,285.4L766.9,286.4L767.9,285.2L769.5,286.3L772.5,285.6L773.7,283.1L776.7,284.1L778.6,282.6L778.2,281.0L778.8,282.3L779.1,280.5L779.9,281.5L784.8,275.6Z", "Manhattan": "M434.4,529.2L437.3,529.4L440.3,532.0L443.2,531.2L440.5,532.3L443.2,534.5L440.3,541.6L433.8,544.4L437.2,545.4L434.5,545.7L433.7,544.5L427.6,548.2L429.6,548.6L426.9,550.3L427.5,548.2L423.9,550.3L424.8,551.7L423.1,553.7L423.6,550.5L419.9,551.1L417.1,548.9L417.1,546.0L429.0,529.7L434.4,529.2ZM392.9,511.4L396.9,515.0L396.0,517.3L394.0,517.9L390.6,514.6L389.7,515.5L393.0,518.9L389.9,521.8L386.3,518.1L392.9,511.4ZM568.2,350.8L541.2,388.7L533.3,396.6L536.5,389.1L563.0,349.1L571.1,341.6L570.9,347.0L568.2,350.8ZM604.8,275.9L606.6,279.4L615.3,284.9L618.2,292.5L612.7,300.6L609.7,302.2L603.2,312.1L601.7,317.2L592.7,322.9L587.4,319.4L580.3,318.0L578.5,314.4L579.1,311.7L587.8,299.2L589.8,298.3L596.0,299.9L595.4,297.1L597.1,297.2L595.1,296.9L595.6,299.1L593.1,299.2L594.4,296.9L592.4,296.0L594.8,288.5L594.4,284.5L593.4,284.3L595.2,277.6L594.2,277.0L595.2,277.5L594.6,276.4L597.7,273.2L602.4,273.5L604.8,275.9ZM595.7,95.1L596.1,96.4L599.0,95.6L602.9,97.1L602.5,102.7L604.9,105.8L607.5,104.6L605.7,103.2L605.7,100.2L609.2,102.0L609.1,105.2L611.5,102.3L610.9,103.9L615.7,102.5L622.5,105.6L624.2,109.6L620.5,121.3L618.0,125.4L616.2,125.8L617.1,126.8L614.5,126.5L615.7,127.3L615.4,129.3L608.1,139.3L604.3,136.4L603.8,138.5L605.5,140.8L602.9,146.1L604.4,144.6L589.8,171.4L580.5,195.0L582.4,231.5L581.5,255.4L591.0,275.4L590.6,287.7L588.9,290.7L578.9,298.9L576.6,303.0L578.2,304.3L576.5,303.5L571.7,312.7L565.1,318.2L565.3,325.6L567.1,325.0L567.7,326.3L566.1,327.7L567.7,334.6L516.2,408.7L513.1,421.1L513.4,429.1L509.9,428.0L509.9,429.5L512.9,429.8L511.8,431.1L510.0,430.5L511.8,439.8L515.2,444.6L515.2,449.1L511.0,471.8L505.3,487.1L497.8,490.3L485.0,492.0L484.3,490.0L467.7,493.4L462.2,497.3L463.2,500.7L461.7,502.0L459.7,500.5L459.9,502.5L458.4,500.2L457.4,501.0L459.2,503.9L457.0,501.4L452.5,504.8L454.5,507.8L452.2,505.1L447.7,508.9L448.8,510.8L450.4,509.8L449.4,511.9L447.2,509.2L444.3,510.1L445.0,513.0L444.4,511.4L442.7,511.9L442.9,513.4L440.9,512.3L440.9,514.0L439.4,511.1L438.9,513.2L438.1,511.6L437.4,512.7L438.1,511.5L432.4,505.1L432.9,503.6L431.0,503.0L433.1,502.5L430.6,502.3L429.7,499.1L431.8,495.1L430.6,494.5L432.6,483.2L432.5,484.4L434.6,484.8L435.1,481.9L432.9,481.5L432.6,482.7L434.4,469.6L440.7,470.3L440.9,468.9L440.3,466.3L435.2,464.7L441.1,465.6L441.3,464.3L436.4,462.7L441.9,462.8L443.5,452.5L437.2,451.5L437.3,450.4L443.7,451.2L444.0,447.0L438.6,446.4L439.1,441.3L444.4,441.8L444.7,437.4L444.7,435.7L439.3,435.0L445.1,434.7L444.9,433.4L442.8,433.2L445.0,432.7L445.6,423.8L444.4,423.1L445.6,423.1L445.7,421.2L443.6,421.0L443.8,417.9L441.7,417.5L447.1,417.7L447.1,416.1L443.9,415.0L444.9,413.1L447.9,413.9L448.1,412.5L442.7,410.1L447.3,410.6L448.7,407.8L443.3,406.3L443.1,407.2L443.4,405.2L447.4,405.7L447.6,404.3L443.7,403.8L443.7,402.8L447.8,403.3L448.0,401.9L443.9,401.3L448.1,400.9L448.3,399.4L444.3,398.8L446.5,398.2L448.0,394.8L445.2,393.3L448.2,394.2L449.0,391.3L447.6,390.2L449.2,390.6L446.5,388.8L449.4,390.2L450.5,385.5L455.7,377.3L451.8,374.1L452.6,372.4L456.2,374.3L460.1,368.5L456.3,365.9L460.4,368.1L461.5,365.9L457.8,363.3L461.8,365.4L462.5,364.1L458.7,361.0L464.4,364.1L465.8,362.2L460.6,358.3L466.3,361.4L466.8,360.4L467.4,359.0L461.8,355.1L467.7,358.3L469.0,356.1L463.5,352.1L469.4,355.4L470.6,353.1L464.8,349.8L469.5,351.6L470.4,350.0L466.0,347.5L466.5,346.7L470.9,349.1L472.5,346.2L471.6,345.2L473.3,345.1L469.9,342.0L473.6,344.1L474.2,343.0L471.2,340.9L474.7,342.7L475.3,341.7L471.1,339.2L475.1,341.1L478.1,336.5L484.2,325.8L479.4,326.0L484.1,325.3L490.2,312.4L489.0,310.8L487.3,312.8L489.1,310.4L490.3,312.3L490.9,311.1L489.7,310.5L491.7,309.7L489.4,309.8L491.8,309.5L528.3,240.8L537.8,227.3L536.4,223.8L538.3,226.5L538.9,225.5L539.0,223.7L536.5,222.1L540.6,214.1L542.3,212.1L544.6,213.4L545.5,212.3L551.4,201.1L560.5,174.6L559.0,159.1L565.2,154.8L568.1,151.1L585.0,118.8L585.9,110.4L589.3,102.8L595.7,95.1ZM631.0,99.5L629.0,106.4L626.9,108.0L624.4,104.2L620.9,102.0L614.7,99.6L622.3,91.8L626.7,93.1L630.3,96.8L631.0,99.5Z", "Bronx": "M662.8,281.0L666.7,282.6L671.9,288.1L681.2,290.7L685.5,293.7L694.3,301.4L695.0,306.4L691.1,311.2L681.6,312.4L663.7,308.5L660.2,301.8L656.8,300.6L655.7,294.9L657.5,285.5L659.3,282.6L663.7,282.3L662.8,281.0ZM840.7,139.6L841.5,142.7L842.8,142.5L841.5,142.7L842.0,149.8L844.0,149.8L842.2,150.4L844.8,150.6L842.9,152.0L846.6,156.0L851.1,156.4L848.9,157.6L850.8,161.9L854.4,161.6L853.3,162.3L854.5,163.5L852.4,164.5L855.4,163.8L852.4,164.7L854.5,165.2L853.3,168.1L856.4,167.4L855.1,169.0L855.2,167.8L854.0,168.6L855.2,167.7L852.7,168.6L851.5,171.2L853.9,170.1L851.7,171.7L853.9,170.8L851.5,171.2L850.9,174.9L856.2,173.1L857.3,174.6L856.2,173.2L856.4,174.4L856.1,173.3L855.6,174.6L854.4,173.8L854.7,175.0L853.6,174.0L853.9,175.3L852.8,174.3L853.1,175.6L852.1,174.5L852.0,176.4L852.1,174.5L850.9,175.1L852.0,177.8L852.8,176.6L853.9,177.4L853.7,176.1L854.9,177.1L854.6,175.8L855.9,176.9L855.7,175.5L856.6,176.7L856.7,174.8L856.7,176.9L852.0,177.9L856.1,177.2L852.9,178.0L854.2,178.2L853.0,179.2L854.5,178.6L853.0,179.3L853.8,179.7L856.6,177.8L856.8,178.9L853.8,179.8L854.2,181.1L855.5,180.1L854.6,182.1L855.1,184.9L853.8,189.3L852.0,190.0L852.1,192.3L851.1,191.0L848.2,191.4L848.5,189.7L847.1,190.6L846.9,185.5L843.9,184.5L843.8,181.7L842.6,182.6L843.5,180.9L841.0,176.1L839.4,176.6L840.2,173.6L836.1,167.9L837.5,162.6L839.7,161.3L839.5,160.2L837.5,160.6L839.5,160.2L838.8,157.9L840.2,157.1L837.5,157.2L839.9,156.6L837.7,156.5L839.0,154.9L834.9,156.6L839.0,154.8L833.7,156.5L836.8,154.0L833.0,154.8L838.5,153.0L834.3,154.3L837.8,152.6L837.0,151.4L834.1,153.2L833.9,152.2L837.4,150.9L834.9,151.7L837.4,150.9L834.8,151.1L837.0,149.4L834.8,146.5L835.9,144.7L833.8,144.4L836.2,144.0L834.2,142.7L833.9,143.7L834.1,142.6L836.0,143.7L835.0,141.7L836.0,143.6L837.6,142.4L836.1,141.9L836.7,141.0L837.6,142.3L838.9,139.9L840.7,139.6ZM878.9,149.7L876.1,154.2L877.5,158.3L875.7,165.8L878.8,171.3L876.8,171.7L872.2,166.1L873.4,160.8L869.7,155.1L871.9,154.3L870.9,152.1L869.7,151.2L871.2,149.8L871.1,136.6L873.5,136.4L875.9,138.2L883.3,148.3L878.9,149.7ZM691.2,31.9L715.2,41.2L716.3,38.4L715.0,36.6L717.6,37.0L719.4,33.8L719.3,29.9L721.4,29.9L720.0,27.9L724.6,25.8L725.5,24.1L723.7,23.5L723.9,21.3L726.9,18.0L728.1,19.2L730.2,18.0L725.9,24.7L730.5,26.8L731.8,24.7L741.4,29.4L741.3,32.5L747.5,32.6L748.6,38.6L751.4,43.8L750.6,48.7L752.9,56.4L781.2,67.3L779.7,66.1L780.6,63.1L833.9,81.6L830.5,88.2L829.4,87.9L830.3,90.1L826.0,101.0L821.8,103.3L820.0,109.5L816.7,112.7L816.1,116.0L810.8,115.6L811.3,114.1L809.5,112.1L804.9,110.2L806.4,110.9L805.8,112.0L808.0,112.2L805.9,115.2L807.4,113.7L809.4,114.2L809.0,115.7L812.7,117.2L813.0,120.9L816.2,120.2L816.6,123.3L818.3,122.8L825.5,107.5L830.7,105.5L833.6,96.4L831.4,95.1L834.1,90.5L840.8,86.5L840.9,89.3L839.2,90.5L840.1,91.9L846.2,91.7L849.6,93.6L848.8,98.8L844.8,103.7L844.4,106.6L846.0,107.4L848.1,104.6L847.8,109.2L850.0,104.2L851.1,104.3L850.1,106.2L851.7,108.0L851.3,111.4L847.1,117.0L846.5,114.7L841.8,115.0L836.6,119.4L835.3,124.2L836.7,131.3L835.9,134.1L832.9,135.4L831.9,137.3L830.6,141.1L831.5,144.8L827.0,145.4L825.0,148.7L823.7,148.6L823.2,150.8L825.3,155.6L821.0,164.5L818.8,163.1L814.0,152.3L813.3,148.7L815.1,147.0L812.8,132.9L810.4,132.9L811.0,136.5L808.2,136.3L806.8,137.8L802.1,131.1L797.7,129.0L796.5,127.0L792.1,133.8L796.8,135.3L798.7,139.3L799.5,150.4L792.1,150.6L791.3,152.4L790.8,157.2L793.4,158.2L792.3,159.7L794.4,162.1L792.6,168.4L797.0,166.6L794.5,170.5L797.9,169.0L796.4,170.6L797.1,171.3L797.8,169.8L797.8,171.4L798.5,168.8L798.4,171.6L799.5,168.3L799.0,172.0L800.2,168.2L799.2,167.9L800.5,168.0L798.8,173.8L798.0,172.4L799.0,172.1L796.1,172.5L797.4,175.1L794.6,175.5L793.4,173.3L788.9,173.6L791.7,174.4L794.3,177.7L793.4,177.8L794.2,180.8L795.1,180.5L794.2,181.3L795.9,184.6L792.0,189.1L793.7,193.3L792.8,197.5L794.9,204.8L796.6,205.1L795.5,205.8L796.7,206.0L795.9,206.5L798.7,211.4L803.7,211.6L798.9,212.4L796.7,214.8L796.9,216.1L798.4,215.9L796.4,216.5L797.5,216.9L796.8,218.4L799.8,217.8L796.4,220.7L797.7,221.5L798.7,219.6L800.4,220.6L805.2,217.0L807.7,216.9L810.8,224.0L811.2,230.4L813.4,233.4L815.4,234.9L817.8,234.3L825.7,239.1L826.1,240.8L823.2,241.3L818.3,247.6L819.0,248.7L817.2,248.2L815.0,248.4L813.6,245.9L815.2,247.5L815.7,246.5L813.3,244.4L815.3,246.3L815.1,245.1L808.8,239.0L811.7,243.3L812.5,249.2L814.4,249.4L817.2,254.3L819.6,252.7L818.8,254.1L824.0,255.4L835.2,261.8L837.7,260.6L839.0,266.0L835.3,268.5L818.6,256.8L814.4,257.9L803.7,247.5L796.4,246.0L795.5,247.5L795.6,246.1L792.5,245.3L784.7,247.3L785.3,248.7L783.8,249.2L785.1,248.6L783.7,248.6L784.7,247.3L778.4,249.3L776.7,250.1L777.1,251.0L776.4,250.2L777.0,251.4L775.6,250.6L776.1,252.0L775.6,250.7L775.8,252.0L775.3,250.8L771.4,251.0L767.5,252.4L764.0,258.7L765.0,266.3L754.6,263.3L749.2,248.4L750.8,243.8L749.8,236.0L752.4,231.8L752.0,225.8L745.8,209.5L746.6,205.6L752.0,198.6L750.5,184.7L749.5,184.8L750.7,197.8L744.5,207.8L750.0,225.7L750.0,231.0L746.5,233.7L739.0,252.8L737.1,253.0L735.3,248.6L731.1,245.1L726.8,243.6L727.5,244.8L726.1,245.9L722.5,244.3L726.0,246.2L730.0,246.0L733.7,249.0L732.2,257.7L734.4,258.3L733.0,259.0L736.6,265.1L734.6,266.9L732.5,265.9L731.0,267.4L721.0,267.0L722.1,266.0L719.3,265.4L719.9,266.4L716.5,264.3L716.8,262.2L715.7,263.2L715.4,260.2L716.7,261.8L717.2,258.5L716.2,253.7L714.1,255.3L715.4,258.7L713.1,255.3L700.6,253.0L695.0,243.8L684.8,239.9L684.4,241.7L692.2,245.0L695.4,249.5L699.8,262.0L693.3,274.3L690.1,275.9L681.9,274.8L681.7,271.7L680.0,271.4L671.9,273.6L669.6,272.9L664.4,266.2L662.4,266.1L662.1,264.2L660.5,266.3L661.8,264.0L657.5,264.7L657.2,262.9L655.9,263.0L658.4,266.2L655.8,263.0L652.0,263.3L652.1,264.5L651.3,261.8L651.3,264.4L650.7,262.4L650.2,264.3L649.8,262.6L647.5,264.3L646.4,263.4L646.7,264.9L646.1,263.5L645.5,265.1L638.9,266.3L629.1,279.4L627.8,279.3L628.0,280.4L621.9,285.9L618.4,285.5L608.9,280.3L601.9,272.3L593.5,271.6L593.5,268.5L591.6,268.3L585.2,258.2L584.2,253.4L585.0,228.1L582.8,200.7L583.9,193.9L591.8,172.7L602.6,152.7L618.9,128.7L620.1,129.5L620.9,128.1L620.0,127.4L624.3,121.1L626.9,108.0L629.0,106.4L631.0,99.5L630.3,96.8L624.4,91.8L622.3,91.8L614.7,99.6L611.1,99.7L607.5,97.9L602.3,92.1L598.4,92.1L606.4,71.5L620.3,23.4L622.3,10.0L624.4,5.8L691.2,31.9Z"}};
+const K = MAP.k, MINX = MAP.minx, MAXY = MAP.maxy, SC = MAP.s;
+const P = ([lat, lon]) => [(lon * K - MINX) * SC, (MAXY - lat) * SC];
+
+const BOROS = {
+  M:  {name:'Manhattan',     geo:'Manhattan',     hq:[40.7124,-74.0018], victim:'Nadia Brooks, 29, Broadway understudy'},
+  Bk: {name:'Brooklyn',      geo:'Brooklyn',      hq:[40.6782,-73.9442], victim:'Eli Feld, 41, sourdough baker'},
+  Q:  {name:'Queens',        geo:'Queens',        hq:[40.7282,-73.7949], victim:'Rosa Inoa, 35, night-market vendor'},
+  Bx: {name:'The Bronx',     geo:'Bronx',         hq:[40.8448,-73.8648], victim:'Darnell Price, 52, train conductor'},
+  SI: {name:'Staten Island', geo:'Staten Island', hq:[40.5950,-74.1302], victim:'Gina Russo, 47, ferry snack-bar manager'},
+};
+// Real places. Stations from the MTA stations file, parks (with acreage + waterfront flag) from the NYC Parks file.
+const SPOTS = {
+  M:[
+    {id:'tsq', name:'Times Sq–42 St', kind:'station', water:false, lines:['1','2','3','7','A','C','E','N','Q','R','W','S'], ll:[40.755746,-73.98758], riddle:"Where the ball drops and nobody sleeps. I'll be standing under a billion watts."},
+    {id:'cp', name:'Central Park', kind:'park', water:false, acres:840, ll:[40.78251,-73.96554], riddle:"Manhattan's backyard. Eight hundred acres and not a single doorman."},
+    {id:'rsp', name:'Riverside Park', kind:'park', water:true, acres:253, ll:[40.806,-73.96918], riddle:"I'll watch the sun go down over New Jersey, four miles of joggers between us."},
+    {id:'ful', name:'Fulton St', kind:'station', water:false, lines:['2','3','4','5','A','C','J','Z'], ll:[40.71009,-74.00784], riddle:"Eight trains tangle under a glass skylight, a short walk from the bull."},
+    {id:'lil', name:'Little Island', kind:'landmark', water:true, ll:[40.742,-74.0103], riddle:"A garden floating on concrete tulips over the Hudson."},
+  ],
+  Bk:[
+    {id:'coney', name:'Coney Island Boardwalk', kind:'park', water:true, acres:399, ll:[40.57152,-73.97879], riddle:"The old wooden coaster screams so loud nobody hears anything else."},
+    {id:'pp', name:'Prospect Park', kind:'park', water:false, acres:526, ll:[40.66136,-73.96968], riddle:"The men who designed Manhattan's backyard said they did it better here."},
+    {id:'bar', name:'Atlantic Av–Barclays Ctr', kind:'station', water:false, lines:['2','3','4','5','B','D','N','Q','R'], ll:[40.68416,-73.97779], riddle:"Nine trains under an arena wrapped in rust."},
+    {id:'bed', name:'Bedford Av', kind:'station', water:false, lines:['L'], ll:[40.717304,-73.956872], riddle:"First stop out of Manhattan on the gray line. Bring your vintage tote bag."},
+    {id:'bbp', name:'Brooklyn Bridge Park', kind:'landmark', water:true, ll:[40.702,-73.9965], riddle:"The best skyline view is right under the bridge everyone photographs."},
+  ],
+  Q:[
+    {id:'fms', name:'Flushing–Main St', kind:'station', water:false, lines:['7'], ll:[40.7596,-73.83003], riddle:"End of the purple line, where the dumplings beat anything in Manhattan."},
+    {id:'jh', name:'Jackson Hts–Roosevelt Av', kind:'station', water:false, lines:['7','E','F','M','R'], ll:[40.746746,-73.891366], riddle:"Five trains, a hundred languages, and momos under the elevated tracks."},
+    {id:'fmcp', name:'Flushing Meadows Corona Park', kind:'park', water:true, acres:871, ll:[40.74839,-73.84156], riddle:"Meet me under the steel globe the World's Fair left behind."},
+    {id:'rock', name:'Rockaway Beach', kind:'park', water:true, acres:498, ll:[40.5886,-73.77613], riddle:"The only place in the city you can surf and still take the A train home."},
+    {id:'fp', name:'Forest Park', kind:'park', water:false, acres:507, ll:[40.69899,-73.86222], riddle:"An old oak forest hiding in the middle of the borough. Easy to disappear in."},
+  ],
+  Bx:[
+    {id:'yank', name:'161 St–Yankee Stadium', kind:'station', water:false, lines:['4','B','D'], ll:[40.82795,-73.92574], riddle:"Twenty-seven rings, and a train that rattles past the outfield."},
+    {id:'pel', name:'Pelham Bay Park', kind:'park', water:true, acres:2772, ll:[40.86989,-73.79512], riddle:"The biggest park in the city. Three Central Parks, with its own beach."},
+    {id:'vc', name:'Van Cortlandt Park', kind:'park', water:false, acres:1146, ll:[40.894,-73.89176], riddle:"Cross-country runners call its hills the hardest in the city. I'll be at the top."},
+    {id:'zoo', name:'Bronx Park', kind:'park', water:true, acres:718, ll:[40.84951,-73.87653], riddle:"Lions, gorillas, and a river running past the orchids."},
+    {id:'art', name:'Arthur Avenue Market', kind:'landmark', water:false, ll:[40.8547,-73.8885], riddle:"The real Little Italy. Bring cannoli."},
+  ],
+  SI:[
+    {id:'stg', name:'St. George Terminal', kind:'station', water:true, lines:['SIR'], ll:[40.643748,-74.073643], riddle:"Orange boats, free rides, and a green lady waving the whole way over."},
+    {id:'tot', name:'Tottenville', kind:'station', water:false, lines:['SIR'], ll:[40.512764,-74.251961], riddle:"The last stop on the last train in the last borough."},
+    {id:'fk', name:'Freshkills Park', kind:'park', water:true, acres:953, ll:[40.58189,-74.17741], riddle:"It used to be the biggest landfill in the world. Now the birds own it."},
+    {id:'snug', name:'Snug Harbor', kind:'landmark', water:true, ll:[40.64232,-74.10308], riddle:"An old home for retired sailors, now with a Chinese scholar's garden."},
+    {id:'clove', name:'Clove Lakes Park', kind:'park', water:false, acres:193, ll:[40.61824,-74.11213], riddle:"Rowboats in summer, and the oldest living thing in the borough: a giant tulip tree."},
+  ],
+};
+const ALLSPOTS = Object.fromEntries(Object.entries(SPOTS).flatMap(([b, a]) => a.map(s => [s.id, {...s, boro:b}])));
+
+const LINE_COLORS = {'1':'#EE352E','2':'#EE352E','3':'#EE352E','4':'#00933C','5':'#00933C','6':'#00933C','7':'#B933AD','A':'#0039A6','C':'#0039A6','E':'#0039A6','B':'#FF6319','D':'#FF6319','F':'#FF6319','M':'#FF6319','G':'#6CBE45','J':'#996633','Z':'#996633','L':'#A7A9AC','N':'#FCCC0A','Q':'#FCCC0A','R':'#FCCC0A','W':'#FCCC0A','S':'#808183','SIR':'#1D2E86'};
+const bullet = l => `<span class="bullet ${['N','Q','R','W','L'].includes(l)?'dark':''} ${l==='SIR'?'sir':''}" style="background:${LINE_COLORS[l]||'#666'}">${l}</span>`;
+
+const SUSPECTS = [
+  {id:'sal',    name:'Sal Benedetti',         role:'Ferry deckhand, 30 years on the water', coat:'tan',   bag:'duffel bag', hand:'right', line:'SIR'},
+  {id:'priya',  name:'Dr. Priya Raman',       role:'Night-shift ER surgeon',                coat:'black', bag:'briefcase',  hand:'left',  line:'4'},
+  {id:'marcus', name:'Marcus "Slice" Delgado',role:'Pizza delivery cyclist',                coat:'red',   bag:'duffel bag', hand:'left',  line:'7'},
+  {id:'viv',    name:'Vivian Ashcroft',       role:'Luxury real-estate broker',             coat:'black', bag:'umbrella',   hand:'right', line:'Q'},
+  {id:'theo',   name:'Theo Lindqvist',        role:'Subway busker, plays the cello',        coat:'red',   bag:'cello case', hand:'right', line:'L'},
+  {id:'ray',    name:'Lt. Ray Okafor',        role:'Your own task-force partner',           coat:'tan',   bag:'umbrella',   hand:'left',  line:'A'},
+];
+const COATS = {red:'#c8423a', black:'#2b2f38', tan:'#b89a6a'};
+const SUS = Object.fromEntries(SUSPECTS.map(s => [s.id, s]));
+const initials = n => n.replace(/".*?"/,'').replace(/^(Dr\.|Lt\.)\s*/,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2);
+const ALIBI_PLACES = ['closing down a karaoke bar in Koreatown','on a red-eye from Chicago','in a holding cell for jaywalking','on camera at a 24-hour diner in Astoria','working a double shift with eight coworkers','at a Knicks watch party with forty witnesses'];
+
+let NIGHT_MIN = 240; const CANVASS = 40, ALIBI = 30;
+const RIDDLE_AT = () => NIGHT_MIN - 120; // 1:00 AM
+const PANIC = {death:30, save:-10, wrong:30, tackle:-10};
+const CHASE = [
+  {id:'subway', label:'Follow them down into the subway', hint:'Under your feet, a train brakes hard and the doors chime.'},
+  {id:'water',  label:'Chase them toward the water',      hint:'You smell low tide, and something hits the water with a splash.'},
+  {id:'alley',  label:'Cut through the alley',            hint:'Off to your left, a trash can crashes over and a cat yowls.'},
+  {id:'roof',   label:'Climb the fire escape',            hint:'Above you, old metal rattles under somebody’s boots.'},
+];
+const headline = (kind, d) => {
+  const B = (d.b ? BOROS[d.b].name : '').toUpperCase(), F = d.victim ? d.victim.split(' ')[0].toUpperCase() : '';
+  const opts = {
+    death:[`TERROR IN ${B}!`, `${B} BLOODBATH`, `WHO'S NEXT?`, `COPS NAPPING AS ${F} DIES`, `FIEND STRIKES AGAIN`],
+    save:[`${F} CHEATS DEATH`, `NOT TONIGHT, CREEP`, `${B} BREATHES EASY`, `COP SPOILS FIEND'S PARTY`],
+    tackle:[`GOT A PIECE OF HIM!`, `COP TACKLES FIEND, CLUE IN HAND`, `SO CLOSE!`],
+    wrong:[`WRONG GUY!`, `OOPS: ${d.name ? d.name.split(' ').pop().replace(/"/g,'').toUpperCase() : ''} SUES CITY`, `KILLER LAUGHS AS COPS NAB WRONG PERSON`],
+    fired:[`MAYOR: YOU'RE OFF THE CASE`, `CITY IN CHAOS, COP CANNED`],
+    win:[`GOTCHA!`, `FIVE BOROUGH FIEND IN CUFFS`, `CITY SLEEPS AGAIN`],
+    lose:[`KILLER WALKS`, `FIEND VANISHES INTO THE NIGHT`],
+  }[kind];
+  return rnd(opts);
+};
+/* tiny synth: only plays after the first click (Open the case) */
+let AC = null;
+function sfx(kind){
+  if (!S || S.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    const set = (type, f0, f1, dur, vol) => { o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t+dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur); o.start(t); o.stop(t+dur+.02); };
+    if (kind==='tick') set('square', 1400, 900, .05, .04);
+    if (kind==='hot')  set('sawtooth', 220, 110, .5, .08);
+    if (kind==='death')set('sawtooth', 110, 40, 1.6, .16);
+    if (kind==='save') set('triangle', 520, 1040, .5, .12);
+    if (kind==='beat'){ set('sine', 70, 38, .16, .35); return; }
+    if (kind==='beat2'){ set('sine', 60, 34, .12, .25); return; }
+    if (kind==='swoosh'){ set('sawtooth', 900, 120, .35, .05); return; }
+    if (kind==='shutter'){ const n = AC.createBufferSource(), buf = AC.createBuffer(1, AC.sampleRate*.12, AC.sampleRate), d = buf.getChannelData(0);
+      for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/d.length, 3); n.buffer = buf; const ng = AC.createGain(); ng.gain.value = .35; n.connect(ng); ng.connect(AC.destination); n.start(t); return; }
+    if (kind==='thud'){ set('sine', 120, 40, .35, .5); return; }
+    if (kind==='win'){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { const o2 = AC.createOscillator(), g2 = AC.createGain(); o2.type = 'triangle'; o2.frequency.value = f;
+      g2.gain.setValueAtTime(0.0001, t + i*.12); g2.gain.exponentialRampToValueAtTime(.12, t + i*.12 + .03); g2.gain.exponentialRampToValueAtTime(.0001, t + i*.12 + 1.4);
+      o2.connect(g2); g2.connect(AC.destination); o2.start(t + i*.12); o2.stop(t + i*.12 + 1.5); }); return; }
+    if (kind==='siren'){ o.type='square'; o.frequency.setValueAtTime(700,t); for(let i=1;i<6;i++) o.frequency.linearRampToValueAtTime(i%2?1000:700, t+i*.18); g.gain.setValueAtTime(.05,t); g.gain.exponentialRampToValueAtTime(.0001,t+1.1); o.start(t); o.stop(t+1.15); }
+  } catch(e) {}
+}
+const fmtClock = m => { const t = 27*60 - NIGHT_MIN + m; let h = Math.floor(t/60)%24, mm = t%60; const ap = h>=12 ? 'PM' : 'AM'; h = h%12 || 12; return `${h}:${String(mm).padStart(2,'0')} ${ap}`; };
+const fmtLeft = m => { const h = Math.floor(m/60), mm = m%60; return h ? `${h}h ${mm?mm+'m ':''}`.trim() : `${mm}m`; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let S;
+function newGame(){
+  const order = shuffle(Object.keys(BOROS));
+  const targets = {}; order.forEach(b => targets[b] = rnd(SPOTS[b]).id);
+  S = {phase:'intro', order, night:0, killer:rnd(SUSPECTS).id, targets, time:0, pos:null, canvassed:{}, facts:[], riddle:false,
+       clues:[], alibis:{}, notes:{}, results:[], strikes:0, log:[], selected:null, outcome:null, final:false, dawn:null, accuseSel:null,
+       panic:0, decoy:null, moved:null, chase:null, flash:null, nightLen:240, muted:S ? S.muted : false};
+  addClue(5, 'Case file');
+}
+
+/* ---------- deduction engines ---------- */
+function viable(){ return SUSPECTS.filter(s => S.clues.every(c => c.pos ? s[c.attr]===c.val : s[c.attr]!==c.val) && S.alibis[s.id]!=='ok'); }
+function clueText(attr, val, pos){
+  if (attr==='coat') return pos ? `A witness remembers a <b>${val}</b> coat.` : `Whoever it was, they were <b>not</b> wearing a ${val} coat.`;
+  if (attr==='bag')  return pos ? `Doorbell camera shows them carrying a <b>${val}</b>.` : `The footage is grainy, but they were <b>not</b> carrying a ${val}.`;
+  if (attr==='hand') return `The lab says the knot was tied <b>${val}-handed</b>.`;
+  if (attr==='line') return pos ? `A dropped MetroCard was last swiped at a ${bullet(val)} train turnstile.` : `Transit records rule out anyone who rides the ${bullet(val)} home.`;
+}
+function addClue(minLeft, source){
+  const k = SUS[S.killer], v = viable(), opts = [];
+  for (const attr of ['coat','bag','hand','line']){
+    opts.push({attr, val:k[attr], pos:true});
+    if (attr==='hand') continue;
+    new Set(SUSPECTS.map(s=>s[attr])).forEach(val => { if (val!==k[attr]) opts.push({attr, val, pos:false}); });
+  }
+  const score = o => { const left = v.filter(s => o.pos ? s[o.attr]===o.val : s[o.attr]!==o.val).length; return {o, left, elim:v.length-left}; };
+  let pool = opts.map(score).filter(x => x.elim>=1 && x.left>=minLeft && !S.clues.some(c=>c.attr===x.o.attr&&c.val===x.o.val&&c.pos===x.o.pos));
+  if (!pool.length) return null;
+  const best = Math.min(...pool.map(x=>x.elim));
+  const pick = rnd(pool.filter(x => x.elim <= best+1)).o;
+  const c = {...pick, text:clueText(pick.attr, pick.val, pick.pos), night:S.night, source};
+  S.clues.push(c);
+  return c;
+}
+const minLeft = () => [4,3,2,1,1][S.night];
+
+function factTest(f, s){
+  if (f.t==='water') return s.water===f.v;
+  if (f.t==='kind')  return f.pos ? s.kind===f.v : s.kind!==f.v;
+  if (f.t==='line')  return (s.lines||[]).includes(f.v);
+  if (f.t==='big')   return s.kind==='park' && s.acres>500;
+}
+function factShort(f){
+  if (f.t==='water') return f.v ? 'on the waterfront' : 'away from the waterfront';
+  if (f.t==='kind') return (f.pos ? '' : 'not ') + ({station:'a subway station', park:'a park', landmark:'a landmark'}[f.v]);
+  if (f.t==='line') return `a station on the ${bullet(f.v)} line`;
+  if (f.t==='big') return 'a park over 500 acres';
+}
+function factText(f){
+  if (f.t==='water') return f.v ? "The postcard smells like salt water. Tonight's spot is on the waterfront." : "No sand, no salt in the envelope. Tonight's spot is away from the waterfront.";
+  if (f.t==='kind' && f.pos) return {station:"It's written on a torn subway map. Tonight's spot is a subway station.", park:"A pressed leaf falls out of the envelope. Tonight's spot is a park.", landmark:"The picture side shows a famous view. Tonight's spot is a landmark, not a park or a station."}[f.v];
+  if (f.t==='kind') return {station:"“No trains tonight.” Tonight's spot is not a subway station.", park:"“Keep off the grass.” Tonight's spot is not a park.", landmark:"“Skip the tourist stuff.” Tonight's spot is not a landmark."}[f.v];
+  if (f.t==='line') return `A ${bullet(f.v)} is circled in red. Tonight's spot is a station on that line.`;
+  if (f.t==='big') return "“Somewhere big enough to get lost in.” Tonight's spot is a park over 500 acres.";
+}
+function addFact(){
+  const b = S.order[S.night], t = ALLSPOTS[S.targets[b]];
+  const live = SPOTS[b].filter(s => S.canvassed[s.id]!=='clean' && S.facts.every(f => factTest(f, s)));
+  const opts = [{t:'water', v:t.water}, {t:'kind', v:t.kind, pos:true}];
+  ['station','park','landmark'].forEach(k => { if (k!==t.kind) opts.push({t:'kind', v:k, pos:false}); });
+  (t.lines||[]).forEach(l => opts.push({t:'line', v:l}));
+  if (t.kind==='park' && t.acres>500) opts.push({t:'big'});
+  const key = f => JSON.stringify(f);
+  const scored = opts.filter(f => !S.facts.some(g => key(g)===key(f))).map(f => ({f, left: live.filter(s => factTest(f,s)).length}))
+                     .filter(x => x.left < live.length);
+  let pool = scored.filter(x => x.left >= 2);
+  if (!pool.length) pool = scored;
+  if (!pool.length) return null;
+  const f = rnd(pool).f; f.text = factText(f); S.facts.push(f); return f;
+}
+
+/* ---------- night flow ---------- */
+function startNight(){
+  const b = S.order[S.night];
+  markMove(); S.hidePop = false; S.phase='night'; S.time=0; S.canvassed={}; S.facts=[]; S.riddle=false; S.selected=null; S.decoy=null; S.moved=null;
+  // high panic = the commissioner cuts your overtime: the night starts 30 minutes later
+  S.nightLen = NIGHT_MIN = S.panic >= 50 ? 210 : 240;
+  S.pos = {x:P(BOROS[b].hq)[0], y:P(BOROS[b].hq)[1], at:null};
+  addFact();
+  // from night 2 the killer may plant fake chalk marks, always at a spot the postcard rules out
+  if (S.night >= 1 && Math.random() < .6){
+    const t = S.targets[b], bad = SPOTS[b].filter(s => s.id!==t && !S.facts.every(f => factTest(f, s)));
+    if (bad.length) S.decoy = rnd(bad).id;
+  }
+  log(`Night ${S.night+1}. A postcard arrives, postmarked <b>${BOROS[b].name}</b>. You start at the precinct.`, 'hot');
+  if (NIGHT_MIN < 240) log('City panic is high. The commissioner cut your overtime: you start at 11:30 PM tonight.', 'hot');
+  TAB = 'map';
+  if (S.night === 1) log('Be careful from here on. This killer has started planting fake chalk marks to waste your time.', 'clue');
+  if (S.night === 2) log('Word is the killer now watches for cops. Get spotted casing their spot before 1:00 AM, and they may change plans.', 'clue');
+  render();
+  requestAnimationFrame(() => zoomTo(b));
+}
+function log(text, cls=''){ S.log.unshift({t:S.phase==='night'?fmtClock(S.time):'', text, cls}); }
+function travelCost(spot){
+  const [x,y] = P(spot.ll); const d = Math.hypot(x-S.pos.x, y-S.pos.y);
+  return Math.max(10, Math.round((10 + d*0.12)/5)*5);
+}
+function spend(m){
+  const before = S.time; S.time += m; if (m) sfx('tick');
+  if (before < RIDDLE_AT() && S.time >= RIDDLE_AT() && !S.riddle){
+    S.riddle = true;
+    if (S.moved) log(`1:00 AM. A text from an unknown number: “Saw you at ${esc(ALLSPOTS[S.moved].name)}, detective. Change of plans.” Check the postcard.`, 'hot');
+    else log('1:00 AM. A text from an unknown number. Check the postcard.', 'hot');
+    sfx('hot');
+  }
+}
+function travel(id){
+  const s = ALLSPOTS[id], quick = quickBonus(), c = travelCost(s);
+  if (S.time + c > NIGHT_MIN) return;
+  markMove();
+  const [x,y] = P(s.ll), from = {...S.pos};
+  spend(c); S.pos = {x, y, at:id};
+  log(`Drove to <b>${esc(s.name)}</b> (${c} min).`);
+  animateMove(from, S.pos); render();
+}
+/* one action: drive to a spot (if needed) and look around */
+function investigate(id){
+  if (id === S.pos.at){ canvass(); return; }
+  const s = ALLSPOTS[id], c = travelCost(s);
+  if (S.time + c + CANVASS > NIGHT_MIN) return;
+  S.selected = null;
+  travel(id);
+  canvass();
+}
+/* go to a spot (if needed) and hold the stakeout there */
+function waitAt(id){
+  if (id && id !== S.pos.at){
+    const c = travelCost(ALLSPOTS[id]); if (S.time + c > NIGHT_MIN) return;
+    S.selected = null; travel(id); setTimeout(endNight, 750);
+  } else endNight();
+}
+function popSpot(){ if (!S || S.phase !== 'night' || S.final || S.hidePop) return null; return S.selected || S.pos.at || null; }
+function renderPop(){
+  const pop = document.getElementById('mapPop'), id = popSpot();
+  if (!id){ pop.hidden = true; pop.dataset.id = ''; return; }
+  const s = ALLSPOTS[id], here = id === S.pos.at, st = S.canvassed[id];
+  const tc = here ? 0 : travelCost(s), invest = tc + CANVASS;
+  const canInv = !st && S.time + invest <= NIGHT_MIN, canWait = S.time + tc <= NIGHT_MIN;
+  const kind = s.kind==='station' ? 'Subway station' : s.kind==='park' ? 'Park' : 'Landmark';
+  let status = '', btns = [];
+  if (st==='clean') status = `<p class="ps clean">Clean. Nobody's been watching it.</p>`;
+  else if (st==='hot') status = `<p class="ps hot">Someone has been casing this place!</p>`;
+  const dist = here ? 'You are here' : `${tc} min away`;
+  if (canInv) btns.push(`<button class="btn tape" data-p="inv">${here ? 'Look around' : 'Investigate'} · ${here ? CANVASS : invest} min</button>`);
+  if (canWait) btns.push(`<button class="btn ${st==='hot' || (!canInv && st!=='clean') ? 'tape' : st==='clean' ? 'ghost' : ''}" data-p="wait">${here ? 'Wait here' : 'Wait there'} until 3 AM</button>`);
+  if (!canInv && !canWait) status += `<p class="ps">Too far to reach before 3:00 AM.</p>`;
+  const html = `<button class="px" data-p="close" aria-label="Close">×</button>
+    <div class="pn"><b>${esc(s.name)}</b><span>${dist}</span></div>
+    ${st==='clean' ? '' : `<div class="pc"><span>${kind}</span><span>${s.water ? 'Waterfront' : 'Inland'}</span>${s.acres ? `<span>${s.acres.toLocaleString()} acres</span>` : ''}${s.lines ? s.lines.map(bullet).join('') : ''}</div>`}
+    ${status}<div class="pb">${btns.join('')}</div>`;
+  const isNew = pop.dataset.sig !== id + (st||'') + btns.length;
+  pop.dataset.sig = id + (st||'') + btns.length; pop.dataset.id = id;
+  pop.innerHTML = html; pop.hidden = false;
+  const cta = pop.querySelector('.btn.tape'); if (cta) cta.classList.add('cta');
+  if (isNew) bump(pop, 'pop');
+  pop.querySelectorAll('[data-p]').forEach(e => e.onclick = ev => { ev.stopPropagation(); ({
+    inv: () => investigate(id), wait: () => waitAt(id), close: () => { S.selected = null; S.hidePop = true; render(); },
+  })[e.dataset.p](); });
+  placePop();
+}
+/* keep the card next to its pin, above it when there's room */
+function placePop(){
+  const pop = document.getElementById('mapPop'); if (pop.hidden || !pop.dataset.id) return;
+  const s = ALLSPOTS[pop.dataset.id], svg = document.getElementById('map'), m = svg.getScreenCTM(); if (!m) return;
+  const pt = svg.createSVGPoint(); [pt.x, pt.y] = P(s.ll); const sp = pt.matrixTransform(m);
+  const box = svg.parentElement.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const px = sp.x - box.left, py = sp.y - box.top, gap = 22;
+  let x = px + gap, y = py - h/2;
+  if (x + w > box.width - 8) x = px - gap - w;                         // flip to the left side
+  if (x < 8){ x = Math.max(8, Math.min(box.width - w - 8, px - w/2)); y = py - h - gap; if (y < 8) y = py + gap; }  // no room beside: above/below
+  x = Math.max(8, Math.min(box.width - w - 8, x)); y = Math.max(8, Math.min(box.height - h - 8, y));
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+}
+function canvass(){
+  const id = S.pos.at; if (!id || S.time + CANVASS > NIGHT_MIN) return;
+  markMove();
+  const quick = quickBonus(); spend(CANVASS);
+  const s = ALLSPOTS[id], b = S.order[S.night];
+  const casing = `<b>${esc(s.name)}</b>: chalk marks on the pavement, and a fresh cigarette someone didn't smoke. Someone has been casing this place.`;
+  if (S.targets[b]===id){
+    S.canvassed[id]='hot'; sfx('hot');
+    log(casing, 'hot');
+    if (Math.random() < .65){ const c = addClue(minLeft(), 'Witness at '+s.name); if (c) log('A witness saw who was here: '+c.text, 'clue'); }
+    // the killer is watching: from night 3, getting spotted before 1 AM can make them switch spots
+    if (S.night >= 2 && !S.riddle && !S.moved && Math.random() < .5){
+      const alt = SPOTS[b].filter(x => x.id!==id && x.id!==S.decoy && S.canvassed[x.id]!=='clean');
+      if (alt.length){ S.moved = id; S.targets[b] = rnd(alt).id; }
+    }
+  } else if (S.decoy===id){
+    S.canvassed[id]='hot'; sfx('hot');
+    log(casing, 'hot');
+  } else {
+    S.canvassed[id]='clean';
+    log(`<b>${esc(s.name)}</b> is clean. Nobody's been watching it.`);
+    if (Math.random() < .5){ const c = addClue(minLeft(), 'Tip near '+s.name); if (c) log('A street vendor heard something: '+c.text, 'clue'); }
+    else if (Math.random() < .6){ const f = addFact(); if (f) log(`A neighbor found more of the postcard: tonight's spot is <b>${factShort(f)}</b>.`, 'clue'); }
+  }
+  render();
+}
+function checkAlibi(sid){
+  if (S.phase!=='night' || S.night===0 || S.alibis[sid] || S.time + ALIBI > NIGHT_MIN) return;
+  markMove(); const quick = quickBonus(); spend(ALIBI);
+  const s = SUS[sid];
+  const ok = sid!==S.killer && Math.random() < .55;
+  S.alibis[sid] = ok ? 'ok' : 'none';
+  S.alibiText = S.alibiText || {};
+  S.alibiText[sid] = ok ? `Was ${rnd(ALIBI_PLACES)} during the last killing. Alibi confirmed.` : 'Says they were home alone. Nobody can confirm it.';
+  log(`Checked <b>${esc(s.name)}</b>'s alibi: ${S.alibiText[sid]}`, ok ? 'good' : '');
+  render();
+}
+/* ---------- 3:00 AM: stakeout countdown, then the death or save moment, then the newspaper ---------- */
+let CINE = null;
+const cineAt = (ms, fn) => CINE && CINE.timers.push(setTimeout(fn, ms));
+function endNight(){
+  if (S.phase !== 'night' || CINE) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ S.time = NIGHT_MIN; resolveNight(); return; }
+  const b = S.order[S.night], target = S.targets[b], saved = S.pos.at === target;
+  CINE = {timers:[], done: () => { S.time = NIGHT_MIN; S.phase = 'night'; resolveNight(); }};
+  S.selected = null; S.phase = 'cine'; TAB = 'map'; document.getElementById('mapPop').hidden = true; document.getElementById('mPost').hidden = true; document.getElementById('mToast').hidden = true;
+  render();
+  document.getElementById('cineBlock').hidden = false;
+  const u = pxScale(), cine = document.getElementById('cine');
+  // darken the map except a circle around you
+  const veil = el('rect', {x:-5000, y:-5000, width:12000, height:12000, fill:'#03060b', opacity:0, mask:'url(#flMask)', class:'veil'}, cine);
+  const hole = document.getElementById('flHole');
+  hole.setAttribute('cx', S.pos.x); hole.setAttribute('cy', S.pos.y); hole.setAttribute('r', 70*u);
+  requestAnimationFrame(() => veil.setAttribute('opacity', .78));
+  const where = S.pos.at ? ALLSPOTS[S.pos.at].name : 'the precinct';
+  cap(S.pos.at ? `Stakeout at <b>${esc(where)}</b>. Waiting for 3:00 AM…` : `No stakeout tonight. Waiting at the precinct…`);
+  // fast-forward to 2:45, then tick minute by minute with a heartbeat
+  const t45 = NIGHT_MIN - 15, start = Math.min(S.time, t45), ffMs = Math.min(1300, Math.max(0, (t45 - start) * 9));
+  const ffSteps = Math.max(1, Math.round(ffMs / 45));
+  for (let i = 1; i <= ffSteps; i++) cineAt(i * ffMs / ffSteps, () => { S.time = Math.round(start + (t45 - start) * i / ffSteps); renderHeader(); });
+  let at = ffMs + 250;
+  for (let m = 1; m <= 15; m++){
+    const gap = 230 - m * 8;
+    at += gap;
+    cineAt(at, () => { S.time = t45 + m; renderHeader(); bump(document.getElementById('clockT')); sfx(m % 2 ? 'beat' : 'beat2');
+      if (m === 1) cap(`2:46 AM. ${S.pos.at ? 'Something moves in the dark…' : 'Somewhere out there, the killer is moving…'}`, 'tense');
+      if (m === 12) cap('2:58… 2:59…', 'tense'); });
+  }
+  at += 350;
+  cineAt(at, () => saved ? saveCine(target) : deathCine(target));
+}
+function cap(html, cls=''){ const c = document.getElementById('cineCap'); c.hidden = false; c.className = 'cinecap ' + cls; c.innerHTML = html; bump(c, 'pop'); }
+function blackout(text, color, ms){
+  const b = document.getElementById('blackout'), bt = document.getElementById('blackoutT');
+  bt.textContent = text; bt.style.color = color; b.classList.remove('out'); b.hidden = false;
+  cineAt(ms, () => b.classList.add('out'));
+  cineAt(ms + 450, () => { b.hidden = true; b.classList.remove('out'); });
+}
+function deathCine(target){
+  const t = ALLSPOTS[target], [tx, ty] = P(t.ll), u = pxScale(), cine = document.getElementById('cine');
+  const b = S.order[S.night], victim = BOROS[b].victim;
+  blackout('3:00 AM', 'var(--blood)', 800); sfx('death');
+  cineAt(820, () => {
+    cine.querySelector('.veil')?.setAttribute('opacity', .55);
+    document.getElementById('flHole').setAttribute('r', 0);
+    // a line from where you were to where it happened
+    const line = el('line', {x1:S.pos.x, y1:S.pos.y, x2:tx, y2:ty, stroke:'var(--blood)', 'stroke-width':2.5*u, 'stroke-linecap':'round', class:'drawline'}, cine);
+    const L = Math.hypot(tx - S.pos.x, ty - S.pos.y) || 1; line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
+    requestAnimationFrame(() => requestAnimationFrame(() => line.style.strokeDashoffset = 0));
+    el('circle', {cx:S.pos.x, cy:S.pos.y, r:6*u, fill:'var(--tape)'}, cine);
+    // red pulses at the scene
+    for (let i = 0; i < 3; i++){
+      const c = el('circle', {cx:tx, cy:ty, r:8*u, fill:'none', stroke:'var(--blood)', 'stroke-width':3*u}, cine);
+      el('animate', {attributeName:'r', from:8*u, to:60*u, dur:'1.8s', begin:`${i*0.6}s`, repeatCount:'indefinite'}, c);
+      el('animate', {attributeName:'opacity', from:1, to:0, dur:'1.8s', begin:`${i*0.6}s`, repeatCount:'indefinite'}, c);
+    }
+    el('circle', {cx:tx, cy:ty, r:7*u, fill:'var(--blood)', stroke:'#000', 'stroke-width':1.5*u}, cine);
+    cap(`<b>${esc(victim)}</b><br>was killed at ${esc(t.name)}. You were at ${S.pos.at ? esc(ALLSPOTS[S.pos.at].name) : 'the precinct'}.`, 'dead');
+  });
+  // chalk outline at the scene
+  cineAt(1500, () => {
+    const s = u * 0.85, g = el('g', {transform:`translate(${tx + 4*u} ${ty + 4*u}) rotate(-72) scale(${s})`, class:'chalk'}, cine);
+    el('circle', {cx:0, cy:-20, r:6, fill:'none', stroke:'#f4f1ea', 'stroke-width':1.6, pathLength:1}, g);
+    el('path', {d:'M-8,-12 L-17,6 L-12,9 L-5,-2 L-5,26 L-1,26 L0,6 L1,26 L5,26 L5,-2 L12,9 L17,6 L8,-12 Z', fill:'none', stroke:'#f4f1ea', 'stroke-width':1.6, 'stroke-linejoin':'round', pathLength:1}, g);
+  });
+  cineAt(4300, cineEnd);
+}
+function saveCine(target){
+  const t = ALLSPOTS[target], [tx, ty] = P(t.ll), u = pxScale(), cine = document.getElementById('cine');
+  blackout('3:00 AM', 'var(--tape)', 650);
+  cineAt(660, () => {
+    // flashlight sweeps across the spot
+    const hole = document.getElementById('flHole'); hole.setAttribute('r', 46*u);
+    const path = [[-90,-30],[-40,40],[50,30],[80,-20],[0,0]];
+    cine.querySelector('.veil')?.setAttribute('opacity', .82);
+    path.forEach(([dx, dy], i) => cineAt(i * 230, () => { hole.setAttribute('cx', tx + dx*u); hole.setAttribute('cy', ty + dy*u); }));
+    cap('You sweep your flashlight across the dark…', 'tense'); sfx('swoosh');
+  });
+  // a figure is caught in the light, then bolts
+  cineAt(1950, () => {
+    const g = el('g', {class:'runner', transform:`translate(${tx + 16*u} ${ty})`}, cine);
+    const s = u * 1.3, f = el('g', {transform:`scale(${s})`}, g);
+    el('circle', {cx:0, cy:-22, r:5.5, fill:'#05070b', stroke:'var(--tape)', 'stroke-width':1}, f);
+    el('path', {d:'M-6,-15 L6,-15 L9,6 L4,6 L5,24 L1,24 L0,8 L-1,24 L-5,24 L-4,6 L-9,6 Z', fill:'#05070b', stroke:'var(--tape)', 'stroke-width':1}, f);
+    cap("<b>Someone's here!</b>", 'alert'); sfx('hot');
+  });
+  cineAt(2700, () => {
+    const r = document.querySelector('#cine .runner');
+    if (r){ const x0 = tx + 16*u, t0 = performance.now(); const run = now => { const k = Math.min(1, (now - t0) / 650), e = k*k; r.setAttribute('transform', `translate(${x0 + e*220*u} ${ty - e*40*u})`); r.setAttribute('opacity', 1 - k); if (k < 1 && CINE) requestAnimationFrame(run); }; requestAnimationFrame(run); }
+    cap("<b>They're running!</b>", 'alert'); sfx('siren');
+  });
+  cineAt(3500, cineEnd);
+}
+function cineEnd(){
+  if (!CINE) return;
+  CINE.timers.forEach(clearTimeout);
+  const done = CINE.done; CINE = null;
+  document.getElementById('cine').innerHTML = '';
+  document.getElementById('flHole').setAttribute('cx', -999);
+  document.getElementById('cineCap').hidden = true;
+  document.getElementById('blackout').hidden = true;
+  document.getElementById('cineBlock').hidden = true;
+  done();
+}
+document.getElementById('skipCine').onclick = cineEnd;
+function resolveNight(){
+  const b = S.order[S.night], t = ALLSPOTS[S.targets[b]], at = S.pos.at;
+  const saved = at===S.targets[b];
+  const clues = [];
+  const victim = BOROS[b].victim;
+  S.results.push({b, target:t.id, stake:at, saved, decoy:S.decoy, moved:S.moved});
+  if (saved){
+    // the killer bolts: pick a direction. The sound cue is right 70% of the time.
+    const opts = shuffle(CHASE).slice(0,3), right = rnd(opts);
+    const cue = Math.random() < .7 ? right : rnd(opts.filter(o => o!==right));
+    S.chase = {opts:opts.map(o=>o.id), right:right.id, hint:cue.hint};
+    S.dawn = {b, saved, t, at, clues, victim, pending:true};
+    S.panic = Math.max(0, S.panic + PANIC.save);
+  } else {
+    const c = addClue(minLeft(), 'Calling card'); if (c) clues.push(c);
+    S.panic = Math.min(100, S.panic + PANIC.death);
+    S.dawn = {b, saved, t, at, clues, victim, head:headline('death', {b, victim}), dPanic:PANIC.death};
+    sfx('death'); document.querySelector('.wrap').classList.remove('shake'); void document.body.offsetWidth; document.querySelector('.wrap').classList.add('shake');
+  }
+  S.phase = 'dawn';
+  log(saved ? `3:00 AM. Victim saved at <b>${esc(t.name)}</b>.` : `3:00 AM. ${victim.split(',')[0]} was killed at <b>${esc(t.name)}</b>.`, saved ? 'good' : 'hot');
+  render();
+}
+function runChase(dir){
+  const d = S.dawn, got = dir===S.chase.right;
+  S.chase = null; d.pending = false;
+  if (got){
+    // tackle: you grab something off them. A strong clue (may break the usual pacing by one step).
+    const c = addClue(Math.max(1, minLeft()-1), 'You tackled them'); if (c) d.clues.push(c);
+    S.panic = Math.max(0, S.panic + PANIC.tackle);
+    d.tackled = true; d.head = headline('tackle', d); d.dPanic = PANIC.save + PANIC.tackle;
+    sfx('save');
+  } else {
+    d.head = headline('save', d); d.dPanic = PANIC.save; d.lost = dir;
+  }
+  const c2 = addClue(minLeft(), 'Glimpse as they ran'); if (c2) d.clues.push(c2);
+  render();
+}
+function afterDawn(){
+  S.dawn = null;
+  if (S.panic >= 100){ S.outcome = {win:false, fired:true}; finish(); return; }
+  if (S.night < 4){ S.night++; startNight(); }
+  else { S.phase='night'; S.final = true; openAccuse(); }
+}
+function openAccuse(){ S.accuseSel = null; S.accusing = true; render(); }
+function accuse(){
+  const sid = S.accuseSel; if (!sid) return;
+  S.accusing = false;
+  if (sid===S.killer){ S.outcome = {win:true, night:S.night}; winCine(finish); return; }
+  S.strikes++; S.notes[sid] = 1;
+  S.panic = Math.min(100, S.panic + PANIC.wrong);
+  sfx('death');
+  if (S.strikes >= 2 || S.final || S.panic >= 100){ S.outcome = {win:false, wrong:sid, fired:S.panic>=100}; finish(); return; }
+  S.flash = {head:headline('wrong', {name:SUS[sid].name}), sub:`${esc(SUS[sid].name)} spent the night in a cell while the real killer read about it over coffee. The commissioner gives you one more chance. There won't be a third.`, dPanic:PANIC.wrong};
+  log(`You arrested <b>${esc(SUS[sid].name)}</b>. They had nothing to do with it. One more wrong arrest and you're done.`, 'hot');
+  render();
+}
+
+/* ---------- the arrest: sirens, mugshot, ARRESTED stamp, ticker-tape parade ---------- */
+let WIN = null;
+function winCine(done){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
+  const k = SUS[S.killer], unreached = 5 - S.results.length, saved = S.results.filter(r => r.saved).length + unreached;
+  S.phase = 'win'; render();
+  const box = document.getElementById('winCine'), timers = [];
+  WIN = {timers, done, raf:0};
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  document.getElementById('mugFace').innerHTML = `<div class="ava" style="background:${COATS[k.coat]};border-color:${k.coat==='black'?'#555c6a':COATS[k.coat]}">${initials(k.name)}</div>`;
+  document.getElementById('mugName').textContent = k.name;
+  document.getElementById('mugCase').textContent = `Case closed · night ${Math.min(5, S.night+1)}`;
+  document.getElementById('winSub').textContent = '';
+  box.className = 'win'; box.hidden = false;
+  sfx('siren');
+  at(700, () => { box.classList.add('shot'); const f = document.getElementById('winFlash'); bump(f, 'go'); sfx('shutter'); });
+  at(1500, () => { box.classList.add('stamped'); sfx('thud'); bump(document.getElementById('mug'), 'hit'); });
+  at(2000, () => { box.classList.add('party'); sfx('win'); tickerTape(); });
+  at(2400, () => {
+    const sub = document.getElementById('winSub'); let n = 0;
+    const tick = () => { sub.innerHTML = `Lives saved: <b>${n}</b> of 5`; if (n < saved){ n++; sfx('tick'); at(260, tick); } };
+    tick();
+  });
+  at(6200, winEnd);
+}
+function winEnd(){
+  if (!WIN) return;
+  WIN.timers.forEach(clearTimeout); cancelAnimationFrame(WIN.raf);
+  const done = WIN.done; WIN = null;
+  const box = document.getElementById('winCine'); box.hidden = true; box.className = 'win';
+  const c = document.getElementById('tape'); c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  done();
+}
+document.getElementById('winSkip').onclick = winEnd;
+/* paper streamers falling, like a ticker-tape parade down Broadway */
+function tickerTape(){
+  const c = document.getElementById('tape'), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr, ctx = c.getContext('2d');
+  const cols = ['#f4f1ea', '#efe5cc', '#ffffff', '#f2c230', '#d9d2c0'];
+  const bits = Array.from({length: 180}, () => ({
+    x: Math.random() * W, y: -Math.random() * H * 0.9, w: (6 + Math.random()*8) * dpr, h: (14 + Math.random()*26) * dpr,
+    vy: (1.6 + Math.random()*2.6) * dpr, sway: Math.random()*Math.PI*2, sp: .02 + Math.random()*.05, rot: Math.random()*Math.PI, vr: (Math.random()-.5)*.12,
+    col: cols[(Math.random()*cols.length)|0]
+  }));
+  const t0 = performance.now();
+  const frame = now => {
+    if (!WIN) return;
+    const age = now - t0; ctx.clearRect(0, 0, W, H);
+    bits.forEach(b => {
+      b.y += b.vy; b.sway += b.sp; b.rot += b.vr; b.x += Math.sin(b.sway) * 1.2 * dpr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(Math.cos(b.sway*2), 1);
+      ctx.fillStyle = b.col; ctx.globalAlpha = age > 3600 ? Math.max(0, 1 - (age-3600)/600) : 1;
+      ctx.fillRect(-b.w/2, -b.h/2, b.w, b.h); ctx.restore();
+    });
+    if (age < 4200) WIN.raf = requestAnimationFrame(frame);
+  };
+  WIN.raf = requestAnimationFrame(frame);
+}
+function finish(){
+  // every borough the killer hasn't reached yet is safe on a win
+  S.phase='over';
+  zoomTo(null);
+  render();
+}
+
+/* ---------- map ---------- */
+let VB = [0,0,1000,MAP.H];
+/* map units per screen pixel, so pins and labels stay the same readable size on any screen */
+function mapAspect(){ const s = document.getElementById('map'); const w = s.clientWidth, h = s.clientHeight; return w && h ? w/h : 1; }
+function pxScale(){ const s = document.getElementById('map'); const w = s.clientWidth || 600, h = s.clientHeight || 600; return Math.max(VB[2]/w, VB[3]/h); }
+let resizeT = 0;
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!S) return; zoomTo(S.phase==='night'||S.phase==='dawn' ? S.order[S.night] : null); }, 150); });
+function setVB(v){ VB = v; document.getElementById('map').setAttribute('viewBox', v.map(n=>n.toFixed(1)).join(' ')); drawPins(); }
+function mapInsets(){
+  // pixels at each edge of the map covered by the postcard / legend
+  const box = document.getElementById('mapbox').getBoundingClientRect(), ins = {t:16, r:16, b:16, l:16};
+  const post = document.getElementById('mPost'), lg = document.querySelector('.legend');
+  if (post && !post.hidden){ const r = post.getBoundingClientRect(); if (r.width > box.width*0.55) ins.t = r.bottom - box.top + 10; else ins.l = r.right - box.left + 10; }
+  if (lg && !lg.hidden){ const r = lg.getBoundingClientRect(); ins.b = box.bottom - r.top + 8; }
+  return ins;
+}
+function zoomTo(b){
+  let target;
+  const svg = document.getElementById('map'), cw = svg.clientWidth || 600, ch = svg.clientHeight || 600;
+  const fit = (x, y, w, h, ins) => {
+    const aw = Math.max(80, cw - ins.l - ins.r), ah = Math.max(80, ch - ins.t - ins.b);
+    const s = Math.max(w / aw, h / ah);                               // map units per pixel
+    const vx = x - ins.l*s - (aw*s - w)/2, vy = y - ins.t*s - (ah*s - h)/2;
+    return [vx, vy, cw*s, ch*s];
+  };
+  if (!b) target = fit(0, 0, 1000, MAP.H, {t:50, r:16, b:16, l:16});
+  else {
+    const bb = document.querySelector(`.boro[data-b="${b}"]`).getBBox(), pad = Math.max(bb.width, bb.height)*0.06;
+    target = fit(bb.x - pad, bb.y - pad, bb.width + pad*2, bb.height + pad*2, mapInsets());
+  }
+  const from = VB.slice(), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
+  const step = now => { const k = dur ? Math.min(1,(now-t0)/dur) : 1, e = k<.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+    setVB(from.map((v,i)=>v+(target[i]-v)*e)); if (k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// re-fit when the postcard grows (new clue, 1 AM riddle) so it never covers pins
+let postH = 0;
+new ResizeObserver(() => { const h = document.getElementById('mPost').offsetHeight; if (S && S.phase==='night' && Math.abs(h - postH) > 12){ postH = h; clearTimeout(resizeT); resizeT = setTimeout(() => zoomTo(S.order[S.night]), 120); } }).observe(document.getElementById('mPost'));
+let meAnim = null;
+function animateMove(from, to){
+  const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650;
+  meAnim = {x:from.x, y:from.y};
+  const step = now => { const k = dur ? Math.min(1,(now-t0)/dur) : 1, e = 1-Math.pow(1-k,3);
+    meAnim = {x:from.x+(to.x-from.x)*e, y:from.y+(to.y-from.y)*e}; drawMe(); if (k<1) requestAnimationFrame(step); else { meAnim=null; drawMe(); } };
+  requestAnimationFrame(step);
+}
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+document.getElementById('map').addEventListener('click', ev => {
+  if (!S || S.phase !== 'night' || S.final || CINE) return;
+  const svg = document.getElementById('map'), m = svg.getScreenCTM(); if (!m) return;
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const p = pt.matrixTransform(m.inverse());
+  const u = pxScale(); let best = null, bd = 30*u;                    // within ~30px of a pin
+  SPOTS[S.order[S.night]].forEach(s => { const [x, y] = P(s.ll), d = Math.hypot(x - p.x, y - p.y); if (d < bd){ bd = d; best = s; } });
+  if (best){ S.selected = best.id; S.hidePop = false; render(); }
+});
+function drawBoros(){
+  const g = document.getElementById('boros'); g.innerHTML='';
+  for (const [b, info] of Object.entries(BOROS)) el('path', {d:MAP.paths[info.geo], class:'boro', 'data-b':b}, g);
+}
+function drawMe(){
+  const g = document.getElementById('me'); g.innerHTML='';
+  if (!S || S.phase==='over' || S.phase==='intro' || !S.pos) return;
+  const w = 500*pxScale(), p = meAnim || S.pos;
+  el('circle', {cx:p.x, cy:p.y, r:w*0.022, fill:'var(--tape)', opacity:.18}, g);
+  el('circle', {cx:p.x, cy:p.y, r:w*0.009, fill:'var(--tape)', stroke:'var(--water)', 'stroke-width':w*0.003}, g);
+}
+function drawPins(){
+  const g = document.getElementById('pins'), rg = document.getElementById('route'); g.innerHTML=''; rg.innerHTML='';
+  if (!S) return;
+  drawMe();
+  const w = 500*pxScale(), r = w*0.012, fs = w*0.025;
+  document.querySelectorAll('.boro').forEach(p => p.classList.toggle('on', S.phase!=='over' && S.phase!=='intro' && p.dataset.b===S.order[S.night]));
+  const labels = [], dots = [];
+  // past results
+  S.results.forEach((res, i) => {
+    if (S.phase!=='over' && res.b===S.order[S.night]) return;
+    const [x,y] = P(ALLSPOTS[res.target].ll);
+    el('circle', {cx:x, cy:y, r:r*0.9, fill:res.saved?'var(--safe)':'var(--blood)', stroke:'var(--water)', 'stroke-width':r*0.25}, g);
+    dots.push({x, y, r:r*0.9});
+  });
+  if (S.phase==='over'){
+    // killer's route: every borough's target in order, including the ones never reached
+    const pts = S.order.map(b => P(ALLSPOTS[S.targets[b]].ll));
+    el('polyline', {points:pts.map(p=>p.join(',')).join(' '), fill:'none', stroke:'var(--blood)', 'stroke-width':w*0.003, 'stroke-dasharray':`${w*0.012} ${w*0.008}`, opacity:.85}, rg);
+    S.order.forEach((b, i) => {
+      const [x,y] = pts[i], res = S.results[i];
+      const fill = !res ? 'var(--line)' : res.saved ? 'var(--safe)' : 'var(--blood)';
+      el('circle', {cx:x, cy:y, r:r*1.5, fill, stroke:'var(--water)', 'stroke-width':r*0.3}, g);
+      const tn = el('text', {x, y:y+fs*0.36, 'text-anchor':'middle', 'font-size':fs*1.05, 'font-weight':700, fill:'#fff', style:'font-family:var(--body)'}, g); tn.textContent = i+1;
+      const tl = el('text', {'font-size':fs, style:'font-family:var(--body);font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--water);stroke-width:'+fs*0.3}, g);
+      tl.textContent = ALLSPOTS[S.targets[b]].name;
+      labels.push({el:tl, x, y, r:r*1.5});
+      dots.push({x, y, r:r*1.5});
+    });
+    placeLabels(labels, dots);
+    return;
+  }
+  if (S.phase==='intro') return;
+  const b = S.order[S.night];
+  // precinct
+  const [hx,hy] = P(BOROS[b].hq);
+  el('rect', {x:hx-r*0.8, y:hy-r*0.8, width:r*1.6, height:r*1.6, fill:'none', stroke:'var(--muted)', 'stroke-width':r*0.25}, g);
+  const ht = el('text', {'font-size':fs*0.8, style:'font-family:var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--water);stroke-width:'+fs*0.25}, g); ht.textContent='Precinct';
+  dots.push({x:hx, y:hy, r:r*0.9});
+  if (S.pos) dots.push({x:S.pos.x, y:S.pos.y, r:w*0.012});
+  const precinctLabel = {el:ht, x:hx, y:hy, r:r*0.9};
+  // travel line to selection
+  if (S.selected && S.selected!==S.pos.at && S.phase==='night'){
+    const [x,y] = P(ALLSPOTS[S.selected].ll);
+    el('line', {x1:S.pos.x, y1:S.pos.y, x2:x, y2:y, stroke:'var(--tape)', 'stroke-width':w*0.0025, 'stroke-dasharray':`${w*0.008} ${w*0.006}`, opacity:.8}, g);
+  }
+  SPOTS[b].forEach(s => {
+    const [x,y] = P(s.ll), st = S.canvassed[s.id], sel = S.selected===s.id;
+    const pg = el('g', {class:'pin', tabindex:0, role:'button', 'aria-label':s.name}, g);
+    if (st==='hot'){ const c = el('circle', {cx:x, cy:y, r:r*1.2, fill:'none', stroke:'var(--blood)', 'stroke-width':r*0.25}, pg);
+      el('animate', {attributeName:'r', from:r*1.2, to:r*3, dur:'1.6s', repeatCount:'indefinite'}, c); el('animate', {attributeName:'opacity', from:1, to:0, dur:'1.6s', repeatCount:'indefinite'}, c); }
+    if (sel) el('circle', {cx:x, cy:y, r:r*1.9, fill:'none', stroke:'var(--tape)', 'stroke-width':r*0.22}, pg);
+    if (s.water) el('circle', {cx:x, cy:y, r:r*1.55, fill:'none', stroke:'var(--wave)', 'stroke-width':r*0.32, opacity: st==='clean'?.4:1}, pg);
+    const fillC = st==='clean' ? 'var(--land)' : st==='hot' ? 'var(--blood)' : 'var(--tape)', strokeC = st==='clean'?'var(--muted)':'var(--water)';
+    const shp = {fill:fillC, stroke:strokeC, 'stroke-width':r*0.28, class:'dot'};
+    if (s.kind==='station') el('rect', {...shp, x:x-r*0.95, y:y-r*0.95, width:r*1.9, height:r*1.9, rx:r*0.35}, pg);
+    else if (s.kind==='landmark') el('path', {...shp, d:`M${x},${y-r*1.3}L${x+r*1.3},${y}L${x},${y+r*1.3}L${x-r*1.3},${y}Z`}, pg);
+    else el('circle', {...shp, cx:x, cy:y, r}, pg);
+    if (st==='clean'){ const d=r*0.55; el('path', {d:`M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}`, stroke:'var(--muted)', 'stroke-width':r*0.25}, pg); }
+    const tx = el('text', {'font-size':fs, 'stroke-width':fs*0.3, opacity: st==='clean'?.55:1}, pg); tx.textContent = s.name;
+    labels.push({el:tx, x, y, r: sel ? r*1.9 : r});
+    dots.push({x, y, r: sel ? r*2 : s.water ? r*1.7 : r*1.3});
+    const pick = () => { S.selected = s.id; S.hidePop = false; render(); };
+    pg.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
+  });
+  labels.push(precinctLabel); // the precinct label goes last, so place names win the good spots
+  placeLabels(labels, dots);
+  drawMe();
+  placePop();
+}
+/* Put each label in the first spot around its pin that hits no other label, no pin and no map edge.
+   Map title (top-left) and legend (bottom) are kept clear too. */
+function placeLabels(labels, dots){
+  const [vx, vy, vw, vh] = VB, pad = vw*0.01;
+  const top = vy + pad, bottom = vy + vh - pad, left = vx + pad, right = vx + vw - pad;
+  const boxes = dots.map(d => ({x:d.x-d.r, y:d.y-d.r, w:d.r*2, h:d.r*2}));
+  // keep labels clear of everything drawn over the map (postcard, borough name, legend, messages)
+  const u = pxScale(), sr = document.getElementById('map').getBoundingClientRect();
+  ['mPost','mapLabel','mToast'].map(id => document.getElementById(id)).concat([document.querySelector('.legend')]).forEach(o => {
+    if (!o || o.hidden || !o.offsetWidth) return;
+    const r = o.getBoundingClientRect();
+    boxes.push({x: vx + (r.left - sr.left - 6)*u, y: vy + (r.top - sr.top - 6)*u, w: (r.width + 12)*u, h: (r.height + 12)*u});
+  });
+  const hit = (a, b) => a.x < b.x+b.w && b.x < a.x+a.w && a.y < b.y+b.h && b.y < a.y+a.h;
+  for (const L of labels){
+    const fsz = parseFloat(L.el.getAttribute('font-size')), h = fsz*1.05;
+    let wd; try { wd = L.el.getComputedTextLength(); } catch(e) { wd = 0; }
+    if (!wd) wd = L.el.textContent.length*fsz*0.55;
+    const g = L.r + fsz*0.35, d = (L.r + fsz*0.2)*0.75;
+    // candidate anchor points: right, left, above, below, then the four diagonals
+    const cands = [
+      [L.x+g, L.y, 'start'], [L.x-g, L.y, 'end'], [L.x, L.y-g-h*0.45, 'middle'], [L.x, L.y+g+h*0.5, 'middle'],
+      [L.x+d, L.y-d-h*0.35, 'start'], [L.x+d, L.y+d+h*0.35, 'start'], [L.x-d, L.y-d-h*0.35, 'end'], [L.x-d, L.y+d+h*0.35, 'end'],
+    ];
+    const boxOf = ([cx, cy, a]) => ({x: a==='start' ? cx : a==='end' ? cx-wd : cx-wd/2, y: cy-h/2, w: wd, h});
+    let best = null, bestScore = Infinity;
+    for (const c of cands){
+      const bx = boxOf(c);
+      let score = boxes.filter(o => hit(bx, o)).length*10;
+      if (bx.x < left || bx.x+bx.w > right) score += 25;
+      if (bx.y < top || bx.y+bx.h > bottom) score += 25;
+      if (score < bestScore){ best = c; bestScore = score; }
+      if (score === 0) break;
+    }
+    L.el.setAttribute('x', best[0]); L.el.setAttribute('y', best[1] + h*0.33); L.el.setAttribute('text-anchor', best[2]);
+    boxes.push(boxOf(best));
+  }
+}
+
+/* ---------- panels ---------- */
+function spotChips(s){
+  const c = [`<span class="chip">${s.kind==='station'?'Subway station':s.kind==='park'?'Park':'Landmark'}</span>`];
+  c.push(`<span class="chip">${s.water?'Waterfront':'Inland'}</span>`);
+  if (s.acres) c.push(`<span class="chip">${s.acres.toLocaleString()} acres</span>`);
+  if (s.lines) c.push(s.lines.map(bullet).join(''));
+  return `<div class="chips">${c.join('')}</div>`;
+}
+function renderPost(){
+  const post = document.getElementById('mPost');
+  if (S.phase !== 'night' || S.final){ post.hidden = true; return; }
+  post.hidden = false;
+  const b = S.order[S.night], fStart = SEEN.factsNight===S.night ? SEEN.facts : 0;
+  post.innerHTML = `<div class="pp-top"><span>Tonight's postcard · night ${S.night+1} of 5</span><span class="stamp">Postmarked ${BOROS[b].name}</span></div>
+    <ul>${S.facts.map((f,i) => `<li class="${i >= fStart ? 'in' : ''}">Tonight's spot is <b>${factShort(f)}</b>.</li>`).join('')}</ul>
+    ${S.riddle ? `<div class="pp-riddle">1:00 AM text: “${esc(ALLSPOTS[S.targets[b]].riddle)}”</div>` : `<div class="pp-riddle locked">The killer sends a second message at 1:00 AM.</div>`}
+    <div class="pp-hint"><span class="go">Your move</span><span id="hintText"></span>${pace() ? '<span class="g-timer" id="gTimer"><span></span><i></i></span>' : ''}</div>`;
+  SEEN.facts = S.facts.length; SEEN.factsNight = S.night;
+}
+function renderCase(){
+  const rv = document.getElementById('reveal'), over = S.phase === 'over';
+  rv.hidden = !over;
+  document.getElementById('cfLog').hidden = !S.log.length;
+  document.getElementById('cfArrest').hidden = over;
+  if (over){ rv.innerHTML = revealHTML(); bindReveal(); }
+  const lg = document.getElementById('logList');
+  lg.innerHTML = S.log.map(l => `<div class="${l.cls}">${l.t ? `<b>${l.t}</b> · ` : ''}${l.text}</div>`).join('');
+  document.getElementById('logSum').textContent = `Night log (${S.log.length})`;
+  const one = viable().length === 1 && (S.phase==='night');
+  const ab = document.getElementById('accuseBtn');
+  ab.textContent = one ? `Arrest ${viable()[0].name}` : 'Make an arrest';
+  ab.classList.toggle('cta', one);
+}
+/* ---------- real-time clock: the night keeps moving while you decide ---------- */
+const PACE = {relaxed:null, normal:{grace:10, base:0.5, step:5, max:6}, frantic:{grace:5, base:1, step:4, max:6}};
+const PACE_INFO = {relaxed:['Relaxed','No timer. The clock only moves when you act.'], normal:['Normal','10 seconds to think, then the night speeds up the longer you wait.'], frantic:['Frantic','5 seconds to think, then the clock races.']};
+let DECIDE_AT = performance.now(), lastTick = performance.now(), clockAcc = 0;
+const pace = () => PACE[(S && S.pace) || 'normal'];
+function clockLive(){ return S && S.phase==='night' && !S.final && !S.paused && !CINE && !document.hidden && document.getElementById('ov').hidden && !!pace(); }
+function quickBonus(){ return false; }
+/* how fast the night runs right now: 0 during the free thinking time, then 1x, 2x ... up to 6x */
+function speedNow(){
+  const p = pace(); if (!p) return 0;
+  const idle = (performance.now() - DECIDE_AT) / 1000;
+  if (idle < p.grace) return 0;
+  return Math.min(p.max, 1 + Math.floor((idle - p.grace) / p.step));
+}
+function updateTimer(){
+  const el = document.getElementById('gTimer'); if (!el) return;
+  const p = pace(); if (!p) { el.hidden = true; return; }
+  const idle = (performance.now() - DECIDE_AT) / 1000, free = Math.max(0, p.grace - idle), x = speedNow();
+  el.hidden = false;
+  el.classList.toggle('late', x > 0); el.classList.toggle('fast', x >= 3);
+  el.querySelector('i').style.width = x ? Math.min(100, x / p.max * 100) + '%' : (free / p.grace * 100) + '%';
+  el.querySelector('span').innerHTML = S.paused ? 'Paused.' : x ? `<b>Clock speed ${x}×</b> · decide!` : `Thinking time ${Math.ceil(free)}s`;
+}
+setInterval(() => {
+  const now = performance.now(), dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
+  if (!clockLive()){ DECIDE_AT += dt * 1000; if (S && S.phase==='night') updateTimer(); return; }
+  updateTimer();
+  const x = speedNow(); if (!x) return;
+  clockAcc += dt * pace().base * x;
+  while (clockAcc >= 1 && S.phase==='night'){
+    clockAcc -= 1;
+    const hadRiddle = S.riddle;
+    S.time += 1;
+    if (!hadRiddle && S.time >= RIDDLE_AT()){ S.riddle = true; log('1:00 AM. A text from an unknown number. Check the postcard.', 'hot'); sfx('hot'); render(); }
+    renderHeader(); bump(document.getElementById('clockT'));
+    if (x >= 2 || S.time % 2 === 0) sfx('tick');
+    if (S.time % 15 === 0) render();
+    if (S.time >= NIGHT_MIN){ S.time = NIGHT_MIN; log('3:00 AM arrived while you were still deciding.', 'hot'); endNight(); break; }
+  }
+}, 200);
+document.getElementById('pauseBtn').onclick = () => { if (!S) return; S.paused = !S.paused; render(); };
+/* Your move: the instruction lives in the postcard; what just happened pops up as a message on the map */
+let TOAST_SIG = '';
+function renderHint(){
+  const toast = document.getElementById('mToast');
+  if (S.phase !== 'night' || S.final){ toast.hidden = true; return; }
+  const here = S.pos.at ? ALLSPOTS[S.pos.at] : null, sel = S.selected && S.selected !== S.pos.at ? ALLSPOTS[S.selected] : null;
+  const left = NIGHT_MIN - S.time, st = here ? S.canvassed[here.id] : null;
+  const narrow = matchMedia('(max-width:899px)').matches, tap = narrow ? 'Tap' : 'Click';
+  let text;
+  if (sel) text = S.canvassed[sel.id]==='clean' ? `<b>${esc(sel.name)}</b> was clean. Pick another spot.` : `Investigate <b>${esc(sel.name)}</b>, or go wait there? Choose on its card.`;
+  else if (!here) text = `${tap} a spot on the map that fits the postcard.`;
+  else if (!st) text = `You're at <b>${esc(here.name)}</b>. Look around, or wait here until 3:00 AM.`;
+  else if (st==='clean') text = `<b>${esc(here.name)}</b> is clean. ${tap} another spot.`;
+  else text = `Someone has been casing <b>${esc(here.name)}</b>! Wait here to catch them.` + (S.night >= 1 ? ` Check it fits the postcard first: the killer plants fake chalk marks.` : '');
+  if (left <= 60) text += ` <span class="warn">${left} min left.</span>`;
+  const ht = document.getElementById('hintText');
+  if (ht) ht.innerHTML = text;
+  if (text !== SEEN.guide){ SEEN.guide = text; bump(document.getElementById('mPost'), 'fresh'); }
+  updateTimer();
+  // what just happened since the last move
+  const fresh = S.log.slice(0, Math.max(0, S.log.length - (S.logMark || 0))).filter(l => !/^Drove to|A postcard arrives|is clean\. Nobody|Someone has been casing this place/.test(l.text));
+  const newClues = S.clues.slice(S.clueMark || 0);
+  const short = s => esc(s.name.replace(/^(Dr\.|Lt\.)\s*/,'').replace(/ ".*?"/,'').split(' ')[0]);
+  let lines = fresh.filter(l => !newClues.some(c => l.text.includes(c.text))).slice(0, 2).map(l => `<div>${l.text}</div>`);
+  lines = lines.concat(newClues.slice(-2).map(c => {
+    const out = SUSPECTS.filter(s => !(c.pos ? s[c.attr]===c.val : s[c.attr]!==c.val));
+    return `<div><span class="tag">New evidence</span>${c.text} Rules out <b>${out.map(short).join(', ')}</b>.</div>`;
+  }));
+  const v = viable(), btns = [];
+  if (v.length === 1){ lines.unshift(`<div><span class="tag red">Only one suspect left</span>Everything points to <b>${esc(v[0].name)}</b>.</div>`); btns.push(`<button class="btn blood cta" data-t="arrest">Arrest ${esc(v[0].name)}</button>`); }
+  if (newClues.length && narrow) btns.push(`<button class="btn" data-t="case">Open case file</button>`);
+  const sig = lines.join('') + btns.join('');
+  if (!lines.length || S.toastClosed === sig){ toast.hidden = true; return; }
+  const kind = fresh.some(l => l.cls==='hot') || v.length===1 ? 'hot' : fresh.some(l => l.cls==='good') ? 'good' : '';
+  toast.className = 'm-toast ' + kind;
+  toast.innerHTML = `<button class="tx" aria-label="Close">×</button>${lines.join('')}${btns.length ? `<div class="tb">${btns.join('')}</div>` : ''}`;
+  toast.hidden = false;
+  if (sig !== TOAST_SIG){ TOAST_SIG = sig; bump(toast, 'pop'); }
+  toast.querySelector('.tx').onclick = () => { S.toastClosed = sig; toast.hidden = true; };
+  toast.querySelectorAll('[data-t]').forEach(e => e.onclick = () => ({
+    arrest: () => { openAccuse(); S.accuseSel = v[0].id; render(); }, case: () => { TAB = 'sus'; renderTabs(); },
+  })[e.dataset.t]());
+}
+function markMove(){ S.toastClosed = null; S.logMark = S.log.length; S.clueMark = S.clues.length; DECIDE_AT = performance.now(); clockAcc = 0; }
+function avatar(s){ return `<div class="ava" style="background:${COATS[s.coat]};border-color:${s.coat==='black'?'#555c6a':COATS[s.coat]}">${initials(s.name)}</div>`; }
+function renderSuspects(){
+  const box = document.getElementById('suspects');
+  const canAlibi = S.phase==='night' && S.night>0 && !S.final;
+  const left = viable().length;
+  document.getElementById('leftN').textContent = left===1 ? '1 suspect left' : `${left} still possible`;
+  box.innerHTML = SUSPECTS.map(s => {
+    const prime = S.notes[s.id]===2, al = S.alibis[s.id];
+    const cost = S.time + ALIBI <= NIGHT_MIN;
+    const miss = clueMisses(s), ruled = miss.size>0 || al==='ok';
+    const chip = (attr, html) => `<span class="chip ${miss.has(attr)?'bad':''}">${html}</span>`;
+    const just = ruled && !SEEN.ruled.has(s.id); if (ruled) SEEN.ruled.add(s.id);
+    return `<div class="sus ${ruled?'ruled':prime?'prime':''} ${just?'just':''}">
+      <div class="who">${avatar(s)}<div style="min-width:0"><b>${esc(s.name)}</b><small>${esc(s.role)}</small></div></div>
+      <div class="attrs">${chip('coat',`<span class="sw" style="background:${COATS[s.coat]}"></span>${s.coat} coat`)}${chip('bag',s.bag)}${chip('hand',s.hand+'-handed')}${chip('line','rides '+bullet(s.line))}</div>
+      ${al && !ruled ? `<div class="alibi">${esc(S.alibiText[s.id])}</div>` : al==='ok' ? '<div class="alibi ok">Alibi confirmed</div>' : ''}
+      ${ruled ? '' : `<div class="row"><button class="btn" data-mark="${s.id}" aria-pressed="${prime}">${prime?'Unmark':'Mark as prime suspect'}</button>
+      ${!al ? `<button class="btn" data-alibi="${s.id}" ${canAlibi&&cost?'':'disabled'} title="${S.night===0?'Available from night 2, once there is a killing to check against':''}">Check alibi · ${ALIBI} min</button>` : ''}</div>`}</div>`;
+  }).join('');
+  box.querySelectorAll('[data-mark]').forEach(e => e.onclick = () => { const id = e.dataset.mark; S.notes[id] = S.notes[id]===2 ? 0 : 2; render(); });
+  box.querySelectorAll('[data-alibi]').forEach(e => e.onclick = () => checkAlibi(e.dataset.alibi));
+}
+/* Killer profile: one block per trait, with the evidence behind it listed right underneath. */
+function renderEvidence(){
+  const short = s => esc(s.name.replace(/^(Dr\.|Lt\.)\s*/,'').replace(/ ".*?"/,'').split(' ')[0]);
+  const label = {coat:'Coat', bag:'Carrying', hand:'Hand', line:'Rides'};
+  const show = (attr, v) => attr==='line' ? bullet(v) : attr==='coat' ? `<span><span class="sw" style="background:${COATS[v]}"></span>${v}</span>` : attr==='hand' ? `${v}-handed` : v;
+  const live = S.phase==='night' || S.phase==='dawn';
+  const evLine = c => {
+    const out = SUSPECTS.filter(s => !(c.pos ? s[c.attr]===c.val : s[c.attr]!==c.val));
+    const fresh = live && c.night===S.night && c.source!=='Case file';
+    return `<li>${fresh?'<span class="new">New</span>':''}${c.text} <span>(Night ${c.night+1}, ${esc(c.source.toLowerCase())}) · rules out <b>${out.map(short).join(', ')}</b></span></li>`;
+  };
+  let html = Object.keys(label).map(attr => {
+    const mine = S.clues.filter(c => c.attr===attr);
+    const pos = mine.find(c => c.pos), negs = mine.filter(c => !c.pos);
+    let tv;
+    if (pos) tv = `<span class="tv">${show(attr, pos.val)}</span>`;
+    else if (negs.length) tv = `<span class="tv"><span class="no">not</span> ${negs.map(c => `<span class="no"><s>${show(attr, c.val)}</s></span>`).join('')}</span>`;
+    else tv = `<span class="tv unk">Unknown so far</span>`;
+    const grew = mine.length > (SEEN.counts[attr] || 0); SEEN.counts[attr] = mine.length;
+    return `<div class="trait ${grew ? 'flash' : ''}"><div class="tr-head"><span class="tl">${label[attr]}</span>${tv}</div>${mine.length ? `<ul class="tr-ev">${mine.slice().reverse().map(evLine).join('')}</ul>` : ''}</div>`;
+  }).join('');
+  const ok = Object.entries(S.alibis).filter(([,v]) => v==='ok');
+  if (ok.length) html += `<div class="trait"><div class="tr-head"><span class="tl">Alibis</span><span class="tv">${ok.map(([id]) => short(SUS[id])).join(', ')} cleared</span></div>
+    <ul class="tr-ev">${ok.map(([id]) => `<li>${esc(SUS[id].name)}: ${esc(S.alibiText[id])}</li>`).join('')}</ul></div>`;
+  document.getElementById('profile').innerHTML = html;
+}
+let DISPATCH_OPEN = false;
+function renderDispatch(){}
+function clueMisses(s){ const m = new Set(); S.clues.forEach(c => { if (!(c.pos ? s[c.attr]===c.val : s[c.attr]!==c.val)) m.add(c.attr); }); return m; }
+function renderHeader(){
+  document.getElementById('tracker').innerHTML = S.order.map((b,i) => {
+    const res = S.results[i], known = i <= S.night || S.phase==='over';
+    const cls = res ? (res.saved?'saved':'killed') : (i===S.night && S.phase!=='over' && S.phase!=='intro') ? 'now' : '';
+    const abbr = {M:'M',Bk:'BK',Q:'Q',Bx:'BX',SI:'SI'}[b];
+    return `<div class="stop ${cls}"><b>${known&&S.phase!=='intro'?abbr:'?'}</b><span>${known&&S.phase!=='intro'?BOROS[b].name:'Night '+(i+1)}</span></div>`;
+  }).join('');
+  document.getElementById('badges').innerHTML = [0,1].map(i => `<i class="${i < S.strikes ? 'lost':''}"></i>`).join('');
+  const live = S.phase==='night' || S.phase==='cine';
+  document.getElementById('clockT').textContent = live ? fmtClock(S.time) : S.phase==='over' ? 'Case closed' : S.phase==='dawn' ? '3:00 AM' : '11:00 PM';
+  document.getElementById('clockR').textContent = live ? (S.final ? 'Final arrest' : `${fmtLeft(NIGHT_MIN - S.time)} until 3:00 AM${S.paused ? ' · paused' : ''}`) : '';
+  const pb = document.getElementById('pauseBtn'); pb.hidden = !pace(); pb.textContent = S.paused ? 'Resume' : 'Pause'; pb.setAttribute('aria-pressed', String(!!S.paused));
+  document.getElementById('accuseBtn').disabled = !live;
+  document.querySelector('.legend').hidden = S.phase === 'over';
+  const late = live && !S.final && NIGHT_MIN - S.time <= 60;
+  document.getElementById('clockT').classList.toggle('late', late);
+  document.getElementById('panicN').textContent = S.panic + '%';
+  document.getElementById('panicFill').style.width = S.panic + '%';
+  if (S.time !== SEEN.time && live) bump(document.getElementById('clockT')); SEEN.time = S.time;
+  if (S.panic > SEEN.panic) bump(document.getElementById('panic')); SEEN.panic = S.panic;
+  document.getElementById('panic').classList.toggle('hi', S.panic >= 50);
+  const sb = document.getElementById('soundBtn'); sb.textContent = S.muted ? 'Sound off' : 'Sound on'; sb.setAttribute('aria-pressed', String(!S.muted));
+  document.getElementById('mapLabel').textContent = S.phase==='over' ? "The killer's route" : (S.phase==='intro' ? '' : BOROS[S.order[S.night]].name);
+}
+function renderOverlay(){
+  const ov = document.getElementById('ov');
+  let html = '';
+  if (S.phase==='intro'){
+    html = `<div class="dialog"><div class="tape-strip"></div>
+      <h1>Five Borough <span class="r">Killer</span></h1>
+      <p>A killer is mailing postcards, one from each borough. Each one ends with a body at 3:00 AM. You have five nights to stop them.</p>
+      <ol>
+        <li><b>Each night, find the spot.</b> The postcard has clues. Tap a spot that fits and investigate it.</li>
+        <li><b>Be there at 3:00 AM</b> to save the victim and get a look at the killer.</li>
+        <li><b>Arrest the killer.</b> Evidence rules suspects out automatically. When one is left, arrest them.</li>
+      </ol>
+      <p style="color:var(--muted);font-size:14px">The yellow <b style="color:var(--tape)">Your move</b> bar at the top always tells you what to do next.</p>
+      <div class="pace" role="radiogroup" aria-label="Game pace">${Object.entries(PACE_INFO).map(([k, v]) => `<button role="radio" aria-checked="${(S.pace||'normal')===k}" data-pace="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>
+      <div class="actions"><button class="btn tape" id="startBtn">Open the case</button></div></div>`;
+  } else if (S.phase==='dawn' && S.dawn && S.dawn.pending && S.chase){
+    const d = S.dawn;
+    html = `<div class="dialog"><div class="eyebrow">3:00 AM · ${esc(d.t.name)}</div>
+      <h1>They're <span class="r">running!</span></h1>
+      <p>A figure steps out of the dark toward ${esc(d.victim.split(',')[0])}, sees your flashlight, and bolts. You have one second to choose. Listen:</p>
+      <div class="hint">${esc(S.chase.hint)}</div>
+      <div class="chase">${S.chase.opts.map(id => `<button data-chase="${id}">${CHASE.find(c=>c.id===id).label}</button>`).join('')}</div></div>`;
+  } else if (S.phase==='dawn' && S.dawn){
+    const d = S.dawn, v = d.victim, vname = v.split(',')[0];
+    const where = d.at ? ALLSPOTS[d.at].name : 'the precinct';
+    const res = S.results[S.results.length-1];
+    const decoyNote = res.decoy && S.canvassed[res.decoy] ? ` The chalk marks at ${esc(ALLSPOTS[res.decoy].name)} were a fake, planted to send you the wrong way.` : '';
+    const movedNote = res.moved ? ` The killer had spotted you at ${esc(ALLSPOTS[res.moved].name)} and moved.` : '';
+    const story = d.saved
+      ? (d.tackled ? `You tackle them on the pavement and come up holding something before they twist free. ${esc(v)}, walks home alive.` : `You lose them${d.lost ? ' when they go another way' : ''}, but ${esc(v)}, walks home alive.`)
+      : `${esc(v)}, was found at ${esc(d.t.name)} at 3:00 AM. Police were waiting at ${esc(where)}.${movedNote}${decoyNote}`;
+    const dp = d.dPanic || 0;
+    html = `<div class="dialog"><div class="paper">
+        <div class="mast"><span>Late edition</span><b>The Daily Borough</b><span>${BOROS[d.b].name}</span></div>
+        <div class="head ${d.saved?'':'red'}">${esc(d.head)}</div>
+        <div class="sub">${story}</div></div>
+      <div class="delta">City panic <b class="${dp>0?'up':'down'}">${dp>0?'+':''}${dp}%</b> → ${S.panic}%${S.panic>=100?' · The mayor is on the line.':S.panic>=50?' · The commissioner is cutting your overtime.':''}</div>
+      <div class="eyebrow">${d.saved ? 'New evidence about the killer' : 'What the killer left behind'}</div>
+      <div class="newclues">${d.clues.length ? d.clues.map(c=>`<div>${c.text}</div>`).join('') : '<div>Nothing you don\'t already know.</div>'}</div>
+      <div class="actions"><button class="btn tape" id="dawnBtn">${S.panic>=100 ? 'Take the call' : S.night<4 ? 'Read the next postcard' : 'Make your final arrest'}</button></div></div>`;
+  } else if (S.flash){
+    const f = S.flash;
+    html = `<div class="dialog"><div class="paper"><div class="mast"><span>Extra!</span><b>The Daily Borough</b><span>Special</span></div>
+      <div class="head red">${esc(f.head)}</div><div class="sub">${f.sub}</div></div>
+      <div class="delta">City panic <b class="up">+${f.dPanic}%</b> → ${S.panic}%</div>
+      <div class="actions"><button class="btn tape" id="flashBtn">Back to work</button></div></div>`;
+  } else if (S.accusing){
+    html = `<div class="dialog"><div class="eyebrow">${S.final ? 'All five boroughs are done. This is your last chance.' : `Wrong arrests left: ${2 - S.strikes}`}</div>
+      <h1>Who is the <span class="r">killer</span>?</h1>
+      <div class="pick">${SUSPECTS.map(s=>`<button data-acc="${s.id}" class="${S.accuseSel===s.id?'sel':''}" style="${viable().includes(s)?'':'opacity:.45'}">${avatar(s)}<span>${esc(s.name)}</span></button>`).join('')}</div>
+      <div class="actions"><button class="btn blood" id="doAccuse" ${S.accuseSel?'':'disabled'}>${S.accuseSel?`Arrest ${esc(SUS[S.accuseSel].name)}`:'Pick a suspect'}</button>${S.final?'':'<button class="btn ghost" id="cancelAcc">Not yet</button>'}</div></div>`;
+  }
+  ov.hidden = !html; ov.innerHTML = html;
+  const st = document.getElementById('startBtn'); if (st) st.onclick = startNight;
+  ov.querySelectorAll('[data-pace]').forEach(e => e.onclick = () => { S.pace = e.dataset.pace; render(); });
+  const db = document.getElementById('dawnBtn'); if (db) db.onclick = afterDawn;
+  ov.querySelectorAll('[data-acc]').forEach(e => e.onclick = () => { S.accuseSel = e.dataset.acc; render(); });
+  const da = document.getElementById('doAccuse'); if (da) da.onclick = accuse;
+  const ca = document.getElementById('cancelAcc'); if (ca) ca.onclick = () => { S.accusing = false; render(); };
+  ov.querySelectorAll('[data-chase]').forEach(e => e.onclick = () => runChase(e.dataset.chase));
+  const fb = document.getElementById('flashBtn'); if (fb) fb.onclick = () => { S.flash = null; render(); };
+}
+function revealHTML(){
+  const k = SUS[S.killer], o = S.outcome, saved = S.results.filter(r=>r.saved).length;
+  const unreached = 5 - S.results.length;
+  const rank = o.fired ? 'Off the case' : !o.win ? 'The killer walks free' : (saved + unreached) >= 4 ? 'Commissioner material' : (saved + unreached) >= 2 ? 'Gold shield detective' : 'Got them, eventually';
+  if (!o.head) o.head = headline(o.fired ? 'fired' : o.win ? 'win' : 'lose', {});
+  const line = o.win
+    ? (unreached ? `You arrested ${esc(k.name)} with ${unreached} borough${unreached>1?'s':''} still untouched.` : `You arrested ${esc(k.name)} after the fifth night.`)
+    : `${o.fired ? 'City panic hit 100% and the mayor handed the case to the FBI. ' : ''}${o.wrong ? `You arrested ${esc(SUS[o.wrong].name)}. ` : ''}The real killer was ${esc(k.name)}.`;
+  const route = S.order.map((b,i) => {
+    const r = S.results[i], t = ALLSPOTS[S.targets[b]];
+    const state = !r ? 'none' : r.saved ? 'saved' : 'killed';
+    const note = !r ? 'Never reached' : r.saved ? 'Victim saved' : `Killed. You were at ${r.stake ? esc(ALLSPOTS[r.stake].name) : 'the precinct'}`;
+    return `<li><span class="n ${state}">${i+1}</span><span><b>${esc(t.name)}</b><br><small style="color:var(--muted)">${BOROS[b].name} · ${note}</small></span></li>`;
+  }).join('');
+  return `<div style="display:grid;gap:14px">
+    <div class="paper"><div class="mast"><span>Final edition</span><b>The Daily Borough</b><span>Case closed</span></div><div class="head ${o.win?'':'red'}" style="font-size:clamp(30px,5vw,44px)">${esc(o.head)}</div></div>
+    <div class="rank" style="color:${o.win?'var(--safe)':'var(--blood)'}">${rank}</div>
+    <div class="who">${avatar(k)}<div><b>${esc(k.name)}</b><small>${esc(k.role)} · ${k.coat} coat, ${k.bag}, ${k.hand}-handed, rides the ${k.line}</small></div></div>
+    <p style="margin:0">${line} Lives saved: <b>${saved + (o.win?unreached:0)}</b> of 5.</p>
+    <div class="eyebrow">The killer's planned route</div><ol class="route">${route}</ol>
+    <div class="actions"><button class="btn tape" id="againBtn">Play a new case</button></div></div>`;
+}
+function bindReveal(){ const a = document.getElementById('againBtn'); if (a) a.onclick = () => { newGame(); S.phase='intro'; zoomTo(null); render(); }; }
+
+let TAB = 'map';
+/* what the player has already seen, so only new things animate */
+const SEEN = {game:null, guide:'', counts:{}, ruled:new Set(), facts:0, factsNight:-1, time:null, panic:0, clues:0};
+function syncSeen(){
+  if (SEEN.game === S) return;
+  SEEN.game = S; SEEN.guide = ''; SEEN.facts = 0; SEEN.factsNight = S.night; SEEN.time = S.time; SEEN.panic = S.panic; SEEN.clues = S.clues.length;
+  SEEN.counts = {}; S.clues.forEach(c => SEEN.counts[c.attr] = (SEEN.counts[c.attr]||0) + 1);
+  SEEN.ruled = new Set(SUSPECTS.filter(s => !viable().includes(s)).map(s => s.id));
+}
+function bump(el, cls='bump'){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function renderTabs(){
+  const cf = document.getElementById('casefile'), open = TAB === 'sus';
+  cf.classList.toggle('open', open);
+  document.getElementById('cfHandle').setAttribute('aria-expanded', String(open));
+  document.getElementById('cfLeft').textContent = S.phase==='intro' ? '' : S.phase==='over' ? 'Case closed' : `${viable().length} suspect${viable().length===1?'':'s'} left`;
+  if (S.clues.length > SEEN.clues && !open) bump(document.getElementById('cfHandle'), 'ping');
+  SEEN.clues = S.clues.length;
+}
+document.getElementById('cfHandle').onclick = () => { TAB = TAB === 'sus' ? 'map' : 'sus'; renderTabs(); };
+function render(){ syncSeen(); if (S.phase==='over' && S._tabbed!=='over'){ TAB='sus'; S._tabbed='over'; } renderHeader(); renderPost(); renderHint(); renderPop(); renderSuspects(); renderEvidence(); renderCase(); renderOverlay(); renderTabs(); drawPins(); }
+
+document.getElementById('accuseBtn').onclick = openAccuse;
+document.getElementById('soundBtn').onclick = () => { S.muted = !S.muted; render(); };
+
+function start(data){
+  drawBoros();
+  if (data && data.S && data.S.order){ S = data.S; NIGHT_MIN = S.nightLen || 240; if (S.phase==='cine') S.phase = 'night'; if (S.phase==='win') S.phase = 'over';if (S.phase==='night' || S.phase==='dawn') { const b = S.order[S.night]; requestAnimationFrame(()=>zoomTo(b)); } }
+  else newGame();
+  render();
+}
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>
