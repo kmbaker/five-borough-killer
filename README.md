@@ -11,6 +11,11 @@ It's a single HTML file with no build step or dependencies.
 - Open `index.html` in any modern browser, or
 - Play it online via GitHub Pages (if enabled for this repo).
 
+## Trailer
+
+Open `trailer.html` for the game's animated trailer. Its play link opens the game.
+
 ## Files
 
 - `index.html` — the whole game: markup, styles and script
+- `trailer.html` — the trailer
